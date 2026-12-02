@@ -1,12 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
-import { Link, useParams } from 'react-router-dom';
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom';
 import { motion } from 'motion/react';
 import {
   AlertCircle,
   ArrowLeft,
   Calendar,
+  CheckCircle2,
   Clock,
   Info,
+  Loader2,
   RefreshCw,
   ShieldAlert,
   User,
@@ -14,21 +16,38 @@ import {
 import { CategoryEmblem } from '../components/CategoryEmblem';
 import { SpringButton } from '../components/SpringButton';
 import { Modal } from '../components/Modal';
+import { AlertBanner } from '../components/AlertBanner';
 import {
   COURSE_API_BASE_URL,
   getCourseById,
   normalizeApiError,
 } from '../services/courseApi';
+import {
+  enrollInCourse,
+  getMyEnrollments,
+  normalizeEnrollmentError,
+} from '../services/enrollmentApi';
+import { useAuth } from '../context/AuthContext';
 import { formatDate, formatFee, getCategoryStyle } from '../utils/formatters';
 import { useMotionPreferences } from '../context/MotionPreferencesContext';
 
 export function CourseDetailPage() {
   const { id } = useParams();
+  const navigate = useNavigate();
+  const location = useLocation();
+  const { isAuthenticated, isStudent, isAdmin } = useAuth();
+  const { isMotionOff, isReduced, spring } = useMotionPreferences();
+
   const [course, setCourse] = useState(null);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState(null);
+
+  const [alreadyEnrolled, setAlreadyEnrolled] = useState(false);
+  const [checkingEnrollment, setCheckingEnrollment] = useState(false);
   const [enrollModalOpen, setEnrollModalOpen] = useState(false);
-  const { isMotionOff, isReduced, spring } = useMotionPreferences();
+  const [isEnrolling, setIsEnrolling] = useState(false);
+  const [enrollFeedback, setEnrollFeedback] = useState(null);
+  const [modalError, setModalError] = useState('');
 
   const fetchCourse = useCallback(
     async (signal) => {
@@ -59,6 +78,75 @@ export function CourseDetailPage() {
     fetchCourse(controller.signal);
     return () => controller.abort();
   }, [fetchCourse]);
+
+  useEffect(() => {
+    if (!isStudent || !course?.id) {
+      setAlreadyEnrolled(false);
+      return undefined;
+    }
+
+    const controller = new AbortController();
+    setCheckingEnrollment(true);
+
+    getMyEnrollments(controller.signal)
+      .then((list) => {
+        if (controller.signal.aborted) return;
+        const matched = list.some(
+          (item) => Number(item.courseId) === Number(course.id)
+        );
+        setAlreadyEnrolled(matched);
+      })
+      .catch(() => {
+        // Non-blocking check; POST /api/enrollments remains authoritative
+      })
+      .finally(() => {
+        if (!controller.signal.aborted) {
+          setCheckingEnrollment(false);
+        }
+      });
+
+    return () => controller.abort();
+  }, [isStudent, course?.id]);
+
+  const handleEnrollClick = () => {
+    if (!isAuthenticated) {
+      navigate('/login', { state: { from: location } });
+      return;
+    }
+    setModalError('');
+    setEnrollModalOpen(true);
+  };
+
+  const handleConfirmEnroll = async () => {
+    if (isEnrolling || !course?.id) return;
+    setIsEnrolling(true);
+    setModalError('');
+    setEnrollFeedback(null);
+
+    try {
+      const created = await enrollInCourse(course.id);
+      setAlreadyEnrolled(true);
+      setEnrollModalOpen(false);
+      setEnrollFeedback({
+        type: 'success',
+        message: `Enrolled in "${created.courseTitle || course.title}".`,
+      });
+    } catch (err) {
+      const normalized = normalizeEnrollmentError(err);
+      if (normalized.status === 409) {
+        setAlreadyEnrolled(true);
+        setEnrollModalOpen(false);
+        setEnrollFeedback({
+          type: 'info',
+          message: normalized.message,
+        });
+      } else {
+        setModalError(normalized.message);
+      }
+    } finally {
+      setIsEnrolling(false);
+    }
+  };
 
   const enterProps = isMotionOff
     ? {}
@@ -99,7 +187,7 @@ export function CourseDetailPage() {
     return (
       <section className="mx-auto max-w-4xl px-4 py-16 sm:px-6 lg:px-8">
         <Link
-          to="/"
+          to="/courses"
           className="inline-flex items-center gap-2 text-sm font-semibold text-[#4969FF] hover:underline"
         >
           <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -135,16 +223,13 @@ export function CourseDetailPage() {
 
               <div className="mt-6 flex flex-wrap gap-3">
                 {!isNotFound && (
-                  <SpringButton
-                    variant="primary"
-                    onClick={() => fetchCourse()}
-                  >
+                  <SpringButton variant="primary" onClick={() => fetchCourse()}>
                     <RefreshCw className="h-4 w-4" aria-hidden="true" />
                     <span>Retry</span>
                   </SpringButton>
                 )}
                 <Link
-                  to="/"
+                  to="/courses"
                   className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-semibold text-[#09152B] transition-colors hover:bg-[#F5F7FC]"
                 >
                   Return to catalog
@@ -173,7 +258,7 @@ export function CourseDetailPage() {
 
         <div className="relative mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
           <Link
-            to="/"
+            to="/courses"
             className="inline-flex items-center gap-2 text-sm font-medium text-[#CBD5E1] transition-colors hover:text-white"
           >
             <ArrowLeft className="h-4 w-4" aria-hidden="true" />
@@ -218,6 +303,16 @@ export function CourseDetailPage() {
 
       <section className="bg-[#F5F7FC] py-12 sm:py-16">
         <div className="mx-auto max-w-6xl px-4 sm:px-6 lg:px-8">
+          {enrollFeedback && (
+            <div className="mb-6">
+              <AlertBanner
+                type={enrollFeedback.type}
+                message={enrollFeedback.message}
+                onDismiss={() => setEnrollFeedback(null)}
+              />
+            </div>
+          )}
+
           <div className="grid items-start gap-8 lg:grid-cols-12">
             <motion.div
               {...enterProps}
@@ -270,30 +365,81 @@ export function CourseDetailPage() {
                 {formatFee(course.fee)}
               </div>
 
-              <div className="mt-5 rounded-xl border border-[#4969FF]/20 bg-[#4969FF]/6 p-3.5 text-xs leading-relaxed text-[#101F3D]">
-                <div className="flex items-start gap-2.5">
-                  <Info
-                    className="mt-0.5 h-4 w-4 shrink-0 text-[#4969FF]"
-                    aria-hidden="true"
-                  />
-                  <span>
-                    Enrollment and student sign-in are marked{' '}
-                    <strong>pending</strong> until Auth Service (:8080) and
-                    Enrollment Service (:8082) are implemented.
-                  </span>
+              {isAdmin ? (
+                <div className="mt-5 rounded-xl border border-[#4969FF]/20 bg-[#4969FF]/6 p-3.5 text-xs leading-relaxed text-[#101F3D]">
+                  <div className="flex items-start gap-2.5">
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#4969FF]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      Signed in as <strong>Administrator</strong>. Enrollment is
+                      reserved for Student accounts.
+                    </span>
+                  </div>
                 </div>
-              </div>
+              ) : alreadyEnrolled ? (
+                <div className="mt-5 rounded-xl border border-[#32D6C0]/45 bg-[#32D6C0]/12 p-3.5 text-xs leading-relaxed text-[#09152B]">
+                  <div className="flex items-start gap-2.5">
+                    <CheckCircle2
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#0F766E]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      You are <strong>enrolled</strong> in this course. View your
+                      enrollment record anytime in My Enrollments.
+                    </span>
+                  </div>
+                </div>
+              ) : (
+                <div className="mt-5 rounded-xl border border-[#4969FF]/20 bg-[#4969FF]/6 p-3.5 text-xs leading-relaxed text-[#101F3D]">
+                  <div className="flex items-start gap-2.5">
+                    <Info
+                      className="mt-0.5 h-4 w-4 shrink-0 text-[#4969FF]"
+                      aria-hidden="true"
+                    />
+                    <span>
+                      {isAuthenticated
+                        ? 'Enrollment creates a verified registration linked to your student account.'
+                        : 'Sign in with a student account to enroll in this course.'}
+                    </span>
+                  </div>
+                </div>
+              )}
 
               <div className="mt-6 space-y-3">
-                <SpringButton
-                  variant="primary"
-                  className="w-full"
-                  onClick={() => setEnrollModalOpen(true)}
-                >
-                  Enroll in course
-                </SpringButton>
+                {isAdmin ? (
+                  <Link
+                    to={`/admin/courses/${course.id}/edit`}
+                    className="inline-flex w-full items-center justify-center rounded-xl bg-[#4969FF] px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-[#3A58E8]"
+                  >
+                    Edit course in Admin
+                  </Link>
+                ) : alreadyEnrolled ? (
+                  <Link
+                    to="/my-enrollments"
+                    className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#32D6C0] px-5 py-3 text-sm font-semibold text-[#09152B] transition-colors hover:bg-[#28C2AD]"
+                  >
+                    <CheckCircle2 className="h-4 w-4" aria-hidden="true" />
+                    <span>View My Enrollments</span>
+                  </Link>
+                ) : (
+                  <SpringButton
+                    variant="primary"
+                    className="w-full"
+                    disabled={checkingEnrollment}
+                    onClick={handleEnrollClick}
+                  >
+                    {checkingEnrollment
+                      ? 'Checking enrollment...'
+                      : isAuthenticated
+                        ? 'Enroll in course'
+                        : 'Sign in to enroll'}
+                  </SpringButton>
+                )}
+
                 <Link
-                  to="/"
+                  to="/courses"
                   className="inline-flex w-full items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-5 py-3 text-sm font-semibold text-[#09152B] transition-colors hover:bg-[#F5F7FC]"
                 >
                   Browse other courses
@@ -306,34 +452,58 @@ export function CourseDetailPage() {
 
       <Modal
         isOpen={enrollModalOpen}
-        onClose={() => setEnrollModalOpen(false)}
-        title="Enrollment pending backend service"
+        onClose={() => {
+          if (!isEnrolling) setEnrollModalOpen(false);
+        }}
+        title="Confirm course enrollment"
         description={course.title}
       >
         <div className="space-y-4 text-sm leading-relaxed text-[#51607A]">
-          <div className="rounded-xl border border-[#F59E0B]/35 bg-[#FEF3C7]/45 p-4 text-[#09152B]">
-            <p className="font-semibold">
-              Enrollment Service (:8082) and Auth Service (:8080) are not active yet.
-            </p>
-            <p className="mt-1 text-xs leading-relaxed text-[#51607A]">
-              Learnora does not simulate fake enrollments. Once student JWT
-              authentication and <code>POST /api/enrollments</code> are deployed,
-              this dialog will submit verified enrollment requests for Course #{course.id}.
-            </p>
+          {modalError && (
+            <AlertBanner
+              type="error"
+              message={modalError}
+              onDismiss={() => setModalError('')}
+            />
+          )}
+
+          <div className="rounded-xl border border-[#E2E8F0] bg-[#F5F7FC] p-4 text-[#09152B]">
+            <div className="flex items-center justify-between text-xs text-[#51607A]">
+              <span>Instructor: {course.trainer}</span>
+              <span>Duration: {course.duration}</span>
+            </div>
+            <div className="mt-2 font-display text-lg font-semibold tabular-nums">
+              {formatFee(course.fee)}
+            </div>
           </div>
 
+          <p className="text-xs text-[#51607A]">
+            Submitting sends an authenticated enrollment request for Course #
+            {course.id} to Learnora Enrollment Service.
+          </p>
+
           <div className="flex flex-wrap justify-end gap-2.5 pt-2">
-            <Link
-              to="/login"
-              className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#09152B] transition-colors hover:bg-[#F5F7FC]"
+            <button
+              type="button"
+              disabled={isEnrolling}
+              onClick={() => setEnrollModalOpen(false)}
+              className="inline-flex items-center justify-center rounded-xl border border-[#CBD5E1] bg-white px-4 py-2.5 text-sm font-semibold text-[#09152B] transition-colors hover:bg-[#F5F7FC] disabled:opacity-60 cursor-pointer"
             >
-              Go to Login
-            </Link>
+              Cancel
+            </button>
             <SpringButton
               variant="primary"
-              onClick={() => setEnrollModalOpen(false)}
+              disabled={isEnrolling}
+              onClick={handleConfirmEnroll}
             >
-              Understood
+              {isEnrolling ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Enrolling...</span>
+                </>
+              ) : (
+                <span>Confirm &amp; enroll</span>
+              )}
             </SpringButton>
           </div>
         </div>

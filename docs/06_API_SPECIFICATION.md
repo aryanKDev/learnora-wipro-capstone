@@ -1,6 +1,6 @@
 # 06 — REST API Specification
 
-> **Status:** `PLANNED` (Phase 1 API Contract — Implementation Not Started)  
+> **Status:** `IN_PROGRESS` (Auth `:8080`, Course `:8081`, & Enrollment `:8082` Implemented & H2-Tested)
 > **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [05_DATABASE_DESIGN.md](file:///d:/Learnora/docs/05_DATABASE_DESIGN.md)
 
 ---
@@ -381,11 +381,11 @@ Every microservice implements a `GlobalExceptionHandler` (`@RestControllerAdvice
 
 ---
 
-### 4.2 `GET /api/enrollments/student/{studentId}`
-- **Purpose:** Retrieve all enrollments belonging to the specified student.
+### 4.2 `GET /api/enrollments/my` & `GET /api/enrollments/student/{studentId}`
+- **Purpose:** Retrieve all enrollments belonging to the authenticated student (`/my` derives `studentId` directly from the verified JWT; `/student/{studentId}` enforces `path.studentId == jwt.userId`).
 - **Authentication:** Required (`Bearer <JWT>`).
-- **Required Role:** `STUDENT` (must match `studentId` in path).
-- **Path Parameters:**
+- **Required Role:** `STUDENT`.
+- **Path Parameters (`student/{studentId}` only):**
   - `studentId` (`Long`, required): Student's user ID.
 - **Query Parameters / Request Body:** None.
 - **Success Response (`200 OK`):**
@@ -402,7 +402,7 @@ Every microservice implements a `GlobalExceptionHandler` (`@RestControllerAdvice
 ```
   *(Returns `[]` with `200 OK` if the student has no enrollments. Returns Enrollment Service's stored fields only; the frontend enriches course metadata such as title, category, and trainer via Course Service `GET /api/courses`.)*
 - **Error Responses:**
-  - `400 Bad Request`: Invalid non-numeric `studentId`.
-  - `401 Unauthorized`: Missing or invalid JWT.
-  - `403 Forbidden`: Caller is not a `STUDENT` or `path.studentId != jwt.userId` (`"Access denied: cannot view another student's enrollments."`).
+  - `400 Bad Request`: Invalid non-numeric `studentId` (on `/student/{studentId}`).
+  - `401 Unauthorized`: Missing, invalid, or expired JWT.
+  - `403 Forbidden`: Caller is not a `STUDENT` or `path.studentId != jwt.userId` (`"You are not authorized to view another student's enrollments."`).
   - `500 Internal Server Error`: Unexpected server error.

@@ -1,6 +1,6 @@
 # 07 — Development Roadmap
 
-> **Status:** Phase 2E Verified — **Live Course Service (`:8081`), MySQL `8.4.13` (`learnora_course_db`, 4 persisted courses), & React Catalog Frontend (`:5173`) End-to-End Verified; JWT Auth, Course Write Guard, Protected Dashboards, and Enrollment APIs Pending**
+> **Status:** Phase 6 Full-Stack Integration Implemented & Live Student E2E Verified — **Auth (`:8080`), Course (`:8081`), Enrollment (`:8082`), & React Frontend (`:5173`) Integrated; Live `ADMIN` Browser CRUD Pending Provisioned Admin Credentials**
 > **Key Deadlines:**
 > - **Progress GitHub Repository Checkpoint:** 3 December 2026, before 9:00 AM IST  
 > - **Final Project Submission:** 4 December 2026
@@ -59,10 +59,10 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P3-T1** | User Entity & Repository | Implement `User` JPA entity mapped to `users` and `UserRepository` (`findByEmail`, `existsByEmail`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_auth_db` | Unique email constraint enforced | `PLANNED` |
-| **P3-T2** | JWT Provider & BCrypt Security | Configure `BCryptPasswordEncoder`, `JwtTokenProvider` (HS256 via `${JWT_SECRET}`), and stateless `SecurityConfig`. | Critical | P3-T1 | Token generator/validator & security filter | Tokens include `userId`, `email`, `fullName`, `role` | `PLANNED` |
-| **P3-T3** | Register, Login & `/me` APIs | Implement `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` with DTO validation & `GlobalExceptionHandler`. | Critical | P3-T2 | Working Auth REST endpoints | Registration forces `STUDENT`; duplicate email returns `409`; bad login returns `401` | `PLANNED` |
-| **P3-T4** | Controlled Admin Bootstrap | Add profile/env-gated startup initializer creating initial `ADMIN` using `LEARNORA_ADMIN_EMAIL` / `LEARNORA_ADMIN_PASSWORD`. | High | P3-T1, P3-T2 | Idempotent local admin provisioning | Admin can log in without exposing public admin registration | `PLANNED` |
+| **P3-T1** | User Entity & Repository | Implement `User` JPA entity mapped to `users` and `UserRepository` (`findByEmailIgnoreCase`, `existsByEmailIgnoreCase`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_auth_db` | Implemented & H2-verified; live MySQL verification pending | `COMPLETED` |
+| **P3-T2** | JWT Provider & BCrypt Security | Configure `BCryptPasswordEncoder`, `JwtService` (HS256 via `${JWT_SECRET}`), `JwtAuthenticationFilter`, and stateless `SecurityConfig`. | Critical | P3-T1 | Token generator/validator & security filter | Tokens include `sub`, `userId`, `email`, `fullName`, `role`, `iat`, `exp`; 32+ byte secret validated | `COMPLETED` |
+| **P3-T3** | Register, Login & `/me` APIs | Implement `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` with DTO validation & `GlobalExceptionHandler`. | Critical | P3-T2 | Working Auth REST endpoints | H2/MockMvc verified: `STUDENT` forced, `409` duplicate email, `401` invalid/missing/expired token; live MySQL run pending | `COMPLETED` |
+| **P3-T4** | Controlled Admin Bootstrap | Add `@Profile("!test")` startup initializer creating initial `ADMIN` using `LEARNORA_ADMIN_EMAIL` / `LEARNORA_ADMIN_PASSWORD`. | High | P3-T1, P3-T2 | Idempotent local admin provisioning | Unit-tested (`AdminBootstrapInitializerTest`); disabled in `test` profile; live MySQL verification pending | `COMPLETED` |
 
 ---
 
@@ -71,9 +71,9 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | **P4-T1** | Course Entity & Repository | Implement `Course` entity and `CourseRepository` with title/category search queries. | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_course_db` | Implemented & verified on H2 and live MySQL 8.4.13 | `COMPLETED` |
-| **P4-T2** | Course JWT Filter & Role Rules | Add stateless `JwtAuthenticationFilter` validating `${JWT_SECRET}` and restricting writes to `ROLE_ADMIN`. | Critical | P2-T4, P3-T2 | Role-secured Course Service | `SecurityConfig` stateless/CORS ready; temporary dev access active; JWT/`ADMIN` pending Phase 3 | `IN_PROGRESS` |
+| **P4-T2** | Course JWT Filter & Role Rules | Add stateless `JwtAuthenticationFilter` validating `${JWT_SECRET}` and restricting writes to `ROLE_ADMIN`. | Critical | P2-T4, P3-T2 | Role-secured Course Service | Implemented with `jjwt 0.12.6`; `401`/`403`/public `GET` verified via `CourseSecurityIntegrationTest` (H2) | `COMPLETED` |
 | **P4-T3** | Course Read & Search APIs | Implement `GET /api/courses`, `GET /api/courses/{id}`, and `GET /api/courses/search?title=&category=`. | Critical | P4-T1, P4-T2 | Read/search REST endpoints | Verified via MockMvc/H2 tests and live MySQL HTTP requests (`200`, search, `404`) | `COMPLETED` |
-| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | CRUD & validation verified via MockMvc/H2; `ADMIN` JWT guard & live MySQL pending | `IN_PROGRESS` |
+| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | CRUD, validation, & `ROLE_ADMIN` enforcement verified on H2; live `:8081` restart with shared `JWT_SECRET` pending | `COMPLETED` |
 
 ---
 
@@ -81,9 +81,9 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P5-T1** | Enrollment Entity & Repository | Implement `Enrollment` entity and `EnrollmentRepository` (`existsByStudentIdAndCourseId`, `findByStudentId`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_enrollment_db` | No cross-DB FKs; unique `(student_id, course_id)` constraint | `PLANNED` |
-| **P5-T2** | Course Service `RestClient` | Implement `CourseClient` calling `GET http://localhost:8081/api/courses/{id}` with timeout & error mapping (`404`, `503`). | Critical | P2-T4, P4-T3 | Inter-service REST client | Non-existent course -> `404`; Course Service down -> `503` | `PLANNED` |
-| **P5-T3** | Enrollment JWT Filter & APIs | Implement `POST /api/enrollments` and `GET /api/enrollments/student/{studentId}` enforcing `STUDENT` role & ownership. | Critical | P5-T1, P5-T2, P3-T2 | Enrollment REST endpoints | Duplicate enrollment -> `409`; cross-student access -> `403` | `PLANNED` |
+| **P5-T1** | Enrollment Entity & Repository | Implement `Enrollment` entity and `EnrollmentRepository` (`existsByStudentIdAndCourseId`, `findByStudentIdOrderByEnrollmentDateDesc`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_enrollment_db` | Implemented & H2-verified (`EnrollmentRepositoryTest`); unique `(student_id, course_id)` enforced; live MySQL pending | `COMPLETED` |
+| **P5-T2** | Course Service `RestClient` | Implement `CourseServiceClient` calling `GET http://localhost:8081/api/courses/{id}` with timeout & error mapping (`404`, `503`). | Critical | P2-T4, P4-T3 | Inter-service REST client | Verified via `MockRestServiceServer` (`CourseServiceClientTest`: `200`, `404`, `503`) | `COMPLETED` |
+| **P5-T3** | Enrollment JWT Filter & APIs | Implement `POST /api/enrollments`, `GET /api/enrollments/my`, and `GET /api/enrollments/student/{studentId}` enforcing `STUDENT` role & ownership. | Critical | P5-T1, P5-T2, P3-T2 | Enrollment REST endpoints | H2/MockMvc verified (`401`/`403`/`400`/`404`/`409`/`503`); live MySQL run pending | `COMPLETED` |
 
 ---
 
@@ -91,11 +91,11 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P6-T1** | Routing, AuthContext & Axios Setup | Configure React Router, `AuthContext`, `ProtectedRoute`, and service-specific Axios clients with JWT interceptor. | Critical | P2-T4 | Core SPA infrastructure | Auth state persists cleanly; unauthorized routes redirect | `PLANNED` |
-| **P6-T2** | Auth Pages (Login, Register, Admin Login) | Build validated `LoginPage`, `RegisterPage`, and `AdminLoginPage` with inline field errors and API feedback. | Critical | P6-T1 | Authentication UI screens | Invalid emails/passwords blocked; API messages rendered | `PLANNED` |
-| **P6-T3** | Public Catalog, Search & Course Details | Build Home catalog, `SearchFilterBar`, `CourseCard`, `CourseDetailPage`, pending enrollment modal, and global motion controls. | Critical | P6-T1 | Discovery & details UI | Live Axios integration, filtering, `404` handling, `vite build`, and browser QA verified (`:5173`) | `COMPLETED` |
-| **P6-T4** | Student Dashboard, My Enrollments & Profile | Build `StudentDashboardPage`, `MyEnrollmentsPage`, `EnrollmentCard`, and `ProfilePage` with empty/loading states. | High | P6-T1, P6-T3 | Student workspace screens | Displays enrolled courses, dates, and status badges | `PLANNED` |
-| **P6-T5** | Admin Dashboard & Course Management | Build `AdminDashboardPage`, `AdminCoursesPage`, and reusable `CourseForm` for Add/Edit/Delete with `ConfirmModal`. | Critical | P6-T1 | Admin catalog workspace | Admin can create, edit, view, and delete courses | `PLANNED` |
+| **P6-T1** | Routing, AuthContext & Axios Setup | Configure React Router, `AuthContext`, `ProtectedRoute`, and service-specific Axios clients with JWT interceptor. | Critical | P2-T4 | Core SPA infrastructure | `apiClient` (`sessionStorage` JWT), `AuthContext` (`/api/auth/me` hydration), and role-based `ProtectedRoute` implemented & live verified | `COMPLETED` |
+| **P6-T2** | Auth Pages (Login & Register) | Build validated `LoginPage` and `RegisterPage` (covering both Student and Admin sign-in) with inline field errors and API feedback. | Critical | P6-T1 | Authentication UI screens | Live `POST /api/auth/register` (`201`/`409`) and `POST /api/auth/login` (`401`/role redirect) verified in browser | `COMPLETED` |
+| **P6-T3** | Public Catalog, Search & Course Details | Build Home catalog, `SearchFilterBar`, `CourseCard`, `CourseDetailPage`, live enrollment modal, and global motion controls. | Critical | P6-T1 | Discovery & details UI | Live Axios integration, filtering, `404` handling, live Student enrollment (`201`), `vite build`, and browser QA verified (`:5173`) | `COMPLETED` |
+| **P6-T4** | Student Dashboard & My Enrollments | Build `StudentDashboardPage` (`/dashboard`) and `MyEnrollmentsPage` (`/my-enrollments`) with empty/loading states and live catalog enrichment. | High | P6-T1, P6-T3 | Student workspace screens | Live student summary, enrollment status badges, and MySQL-backed history verified in browser & mobile (`390x844`) | `COMPLETED` |
+| **P6-T5** | Admin Dashboard & Course Management | Build `AdminDashboardPage` (`/admin`), `AdminCoursesPage` (`/admin/courses`), `AdminCourseFormPage`, and reusable `CourseForm` for Add/Edit/Delete with confirmation modal. | Critical | P6-T1 | Admin catalog workspace | Implemented & `vite build` verified (`STUDENT` access blocked -> `/dashboard`); live `ADMIN` CRUD test pending `ADMIN` credentials | `IN_PROGRESS` |
 
 ---
 
@@ -103,8 +103,8 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P7-T1** | CORS & End-to-End Student Flow | Enable CORS for `http://localhost:5173` on all 3 services and verify Register -> Login -> Browse -> Search -> Enroll -> My Enrollments. | Critical | P3-T3, P4-T3, P5-T3, P6-T4 | Verified live Student E2E flow | Full flow succeeds against running MySQL & Spring Boot services | `PLANNED` |
-| **P7-T2** | End-to-End Admin Flow & Error UX | Verify Admin Login -> Add -> Edit -> Delete Course and verify `401`/`403`/`409`/`503` UI error banners. | Critical | P4-T4, P6-T5 | Verified live Admin E2E flow | Admin CRUD updates persist and reflect in Student catalog | `PLANNED` |
+| **P7-T1** | CORS & End-to-End Student Flow | Enable CORS for `http://localhost:5173` on all 3 services and verify Register -> Login -> Browse -> Search -> Enroll -> My Enrollments. | Critical | P3-T3, P4-T3, P5-T3, P6-T4 | Verified live Student E2E flow | Full Register -> Login -> Enroll -> My Enrollments -> Reload -> Logout flow verified live against `:8080`, `:8081`, `:8082` | `COMPLETED` |
+| **P7-T2** | End-to-End Admin Flow & Error UX | Verify Admin Login -> Add -> Edit -> Delete Course and verify `401`/`403`/`409`/`503` UI error banners. | Critical | P4-T4, P6-T5 | Verified live Admin E2E flow | `401`/`403` route & API error handling verified; live Admin CRUD run pending provisioned `ADMIN` account | `IN_PROGRESS` |
 
 ---
 
@@ -112,10 +112,10 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P8-T1** | Auth Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for registration, duplicate email, login success/failure, and unauthorized access. | Critical | P3-T3, P3-T4 | Passing Auth test suite | All Auth tests in [08_TEST_PLAN.md](file:///d:/Learnora/docs/08_TEST_PLAN.md) pass | `PLANNED` |
-| **P8-T2** | Course Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for CRUD, search, invalid ID, and student `403` rejection. | Critical | P4-T3, P4-T4 | Passing Course test suite | 17 CRUD/search/validation/404 tests passing; `403` JWT rejection pending `P4-T2` | `IN_PROGRESS` |
-| **P8-T3** | Enrollment Service Automated Tests | Implement tests for valid enrollment, invalid course `404`, duplicate `409`, cross-student `403`, and Course Service `503`. | Critical | P5-T3 | Passing Enrollment test suite | All Enrollment tests pass | `PLANNED` |
-| **P8-T4** | Frontend Validation & Defect Fixing | Execute manual/UI verification checklist for forms, filters, route guards, and fix any discovered bugs. | High | P7-T1, P7-T2 | Executed test results log | Zero critical/high defects open | `PLANNED` |
+| **P8-T1** | Auth Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for registration, duplicate email, login success/failure, bootstrap idempotency, and unauthorized access. | Critical | P3-T3, P3-T4 | Passing Auth test suite | 22/22 H2/MockMvc/Mockito tests passing (`AdminBootstrapInitializerTest` 7, `AuthControllerIntegrationTest` 6, `JwtServiceTest` 4, `AuthServiceImplTest` 4, `AuthServiceApplicationTests` 1) | `COMPLETED` |
+| **P8-T2** | Course Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for CRUD, search, invalid ID, and student `403` rejection. | Critical | P4-T3, P4-T4 | Passing Course test suite | 26/26 tests passing (`CourseControllerTest` 8, `CourseServiceImplTest` 7, `CourseSecurityIntegrationTest` 6, `JwtValidationServiceTest` 3, `CourseServiceApplicationTests` 2) | `COMPLETED` |
+| **P8-T3** | Enrollment Service Automated Tests | Implement tests for valid enrollment, invalid course `404`, duplicate `409`, cross-student `403`, and Course Service `503`. | Critical | P5-T3 | Passing Enrollment test suite | 17/17 H2/MockMvc/Mockito/MockRestServiceServer tests passing (`EnrollmentIntegrationTest` 6, `CourseServiceClientTest` 3, `EnrollmentServiceImplTest` 3, `JwtValidationServiceTest` 3, `EnrollmentRepositoryTest` 1, `EnrollmentServiceApplicationTests` 1) | `COMPLETED` |
+| **P8-T4** | Frontend Validation & Defect Fixing | Execute unit, build, desktop/mobile responsive, and live E2E verification for forms, filters, and route guards. | High | P7-T1, P7-T2 | Executed test results log | Formatter unit tests (`3/3`), `vite build`, live Student E2E, and `390x844` mobile QA passed (`0` console errors); Admin live CRUD pending | `IN_PROGRESS` |
 
 ---
 

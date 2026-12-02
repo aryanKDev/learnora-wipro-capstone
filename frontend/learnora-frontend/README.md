@@ -6,7 +6,8 @@ React + Vite single-page application for **Learnora** (*Discover Skills. Enroll.
 
 - React 19 (ES6+ JSX) & Vite 6
 - React Router v7
-- Axios (`VITE_COURSE_API_BASE_URL=http://localhost:8081`)
+- Axios (`VITE_AUTH_API_BASE_URL=http://localhost:8080`, `VITE_COURSE_API_BASE_URL=http://localhost:8081`, `VITE_ENROLLMENT_API_BASE_URL=http://localhost:8082`)
+- JWT session storage via browser `sessionStorage` (`AuthContext`)
 - Tailwind CSS v4
 - Motion for React (`motion/react`)
 - Lenis smooth scrolling (enabled only under Full Motion)
@@ -14,11 +15,26 @@ React + Vite single-page application for **Learnora** (*Discover Skills. Enroll.
 
 ## Routes
 
+### Public Routes
 - `/` — Home, Hero, Course Discovery, Search & Category Filters, Course Grid, Learning Benefits, CTA
-- `/courses/:id` — Course Details with live `GET /api/courses/{id}` fetch and pending enrollment modal
-- `/login` — Student/Admin Login with client-side validation & pending Auth Service notice
-- `/register` — Student Registration with client-side validation & pending Auth Service notice
+- `/courses/:id` — Course Details with live `GET /api/courses/{id}` fetch, authenticated student enrollment check/submission, and admin edit link
+- `/login` — Live Student/Admin Login (`POST /api/auth/login` + `GET /api/auth/me`)
+- `/register` — Live Student Registration (`POST /api/auth/register`)
 - `*` — Not Found fallback page
+
+### Protected Student Routes (`ROLE: STUDENT`)
+- `/dashboard` — Student Dashboard with enrollment summary and available course catalog
+- `/my-enrollments` — Student enrolled courses view enriched with catalog metadata
+
+### Protected Admin Routes (`ROLE: ADMIN`)
+- `/admin` — Admin Dashboard with catalog metrics and quick links
+- `/admin/courses` — Admin Course Catalog management table and delete confirmation
+- `/admin/courses/new` — Create Course form (`POST /api/courses`)
+- `/admin/courses/:id/edit` — Edit Course form (`PUT /api/courses/{id}`)
+
+## Authentication & Token Storage
+
+JWT tokens are stored in `sessionStorage` (`learnora.authToken`) rather than `localStorage` so credentials are scoped to the active browser tab session and automatically cleared when the tab closes. This protects across tabs, though opening a link in a new tab starts unauthenticated and tokens remain readable to same-origin scripts (an `HttpOnly` cookie backend upgrade would be required for full XSS isolation).
 
 ## Motion Preferences
 

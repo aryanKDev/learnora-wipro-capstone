@@ -19,7 +19,9 @@ spring:
 
 learnora:
   course-service:
-    base-url: ${COURSE_SERVICE_URL:http://localhost:8081}
+    base-url: ${COURSE_SERVICE_BASE_URL:${COURSE_SERVICE_URL:http://localhost:8081}}
+    connect-timeout-ms: ${COURSE_SERVICE_CONNECT_TIMEOUT_MS:3000}
+    read-timeout-ms: ${COURSE_SERVICE_READ_TIMEOUT_MS:5000}
   jwt:
     secret: ${JWT_SECRET:}
   cors:

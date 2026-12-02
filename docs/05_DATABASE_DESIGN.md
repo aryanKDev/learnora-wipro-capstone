@@ -1,6 +1,6 @@
 # 05 — Database Design & Ownership Model
 
-> **Status:** `PLANNED` (Phase 1 Logical Schema & SQL Plan — No Migrations Executed)  
+> **Status:** `IN_PROGRESS` (`learnora_course_db` & `learnora_auth_db` Live; `learnora_enrollment_db` Schema & `05_create_enrollment_app_user.sql` Ready, H2-Tested via `EnrollmentRepositoryTest`)
 > **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md)
 
 ---

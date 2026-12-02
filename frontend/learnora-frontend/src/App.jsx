@@ -5,12 +5,19 @@ import {
   MotionPreferencesProvider,
   useMotionPreferences,
 } from './context/MotionPreferencesContext';
+import { AuthProvider } from './context/AuthContext';
+import { ProtectedRoute } from './components/ProtectedRoute';
 import { Navbar } from './components/Navbar';
 import { Footer } from './components/Footer';
 import { HomePage } from './pages/HomePage';
 import { CourseDetailPage } from './pages/CourseDetailPage';
 import { LoginPage } from './pages/LoginPage';
 import { RegisterPage } from './pages/RegisterPage';
+import { StudentDashboardPage } from './pages/StudentDashboardPage';
+import { MyEnrollmentsPage } from './pages/MyEnrollmentsPage';
+import { AdminDashboardPage } from './pages/AdminDashboardPage';
+import { AdminCoursesPage } from './pages/AdminCoursesPage';
+import { AdminCourseFormPage } from './pages/AdminCourseFormPage';
 import { NotFoundPage } from './pages/NotFoundPage';
 
 function ScrollToTopOnRoute() {
@@ -41,9 +48,61 @@ function AnimatedRoutes() {
       >
         <Routes location={location}>
           <Route path="/" element={<HomePage />} />
+          <Route path="/courses" element={<HomePage />} />
           <Route path="/courses/:id" element={<CourseDetailPage />} />
           <Route path="/login" element={<LoginPage />} />
           <Route path="/register" element={<RegisterPage />} />
+
+          <Route
+            path="/dashboard"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <StudentDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/my-enrollments"
+            element={
+              <ProtectedRoute allowedRoles={['STUDENT']}>
+                <MyEnrollmentsPage />
+              </ProtectedRoute>
+            }
+          />
+
+          <Route
+            path="/admin"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminDashboardPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminCoursesPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses/new"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminCourseFormPage />
+              </ProtectedRoute>
+            }
+          />
+          <Route
+            path="/admin/courses/:id/edit"
+            element={
+              <ProtectedRoute allowedRoles={['ADMIN']}>
+                <AdminCourseFormPage />
+              </ProtectedRoute>
+            }
+          />
+
           <Route path="*" element={<NotFoundPage />} />
         </Routes>
       </motion.div>
@@ -55,20 +114,22 @@ export function App() {
   return (
     <MotionPreferencesProvider>
       <BrowserRouter>
-        <ScrollToTopOnRoute />
-        <div className="flex min-h-screen flex-col bg-[#F5F7FC] text-[#09152B]">
-          <a
-            href="#main-content"
-            className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#4969FF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
-          >
-            Skip to main content
-          </a>
-          <Navbar />
-          <main id="main-content" className="flex-1">
-            <AnimatedRoutes />
-          </main>
-          <Footer />
-        </div>
+        <AuthProvider>
+          <ScrollToTopOnRoute />
+          <div className="flex min-h-screen flex-col bg-[#F5F7FC] text-[#09152B]">
+            <a
+              href="#main-content"
+              className="sr-only focus:not-sr-only focus:fixed focus:left-4 focus:top-4 focus:z-50 focus:rounded-xl focus:bg-[#4969FF] focus:px-4 focus:py-2 focus:text-sm focus:font-semibold focus:text-white"
+            >
+              Skip to main content
+            </a>
+            <Navbar />
+            <main id="main-content" className="flex-1">
+              <AnimatedRoutes />
+            </main>
+            <Footer />
+          </div>
+        </AuthProvider>
       </BrowserRouter>
     </MotionPreferencesProvider>
   );

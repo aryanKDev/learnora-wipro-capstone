@@ -1,6 +1,6 @@
 # 04 — System Architecture & Security Design
 
-> **Status:** `PLANNED` (Phase 1 Architecture Blueprint — Implementation Not Started)  
+> **Status:** `IN_PROGRESS` (Auth, Course JWT, & Enrollment Services Implemented & H2-Tested; Live Enrollment MySQL Run & Frontend Auth/Enrollment Integration Pending)
 > **Cross-References:** [02_REQUIREMENTS.md](file:///d:/Learnora/docs/02_REQUIREMENTS.md), [05_DATABASE_DESIGN.md](file:///d:/Learnora/docs/05_DATABASE_DESIGN.md), [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md)
 
 ---
@@ -82,8 +82,8 @@ flowchart TB
   - Enrolling an authenticated `STUDENT` into a course (`POST /api/enrollments`).
   - Calling **Course Service** (`GET /api/courses/{courseId}`) via `RestClient` to verify the course exists before creating any enrollment.
   - Preventing duplicate enrollment via repository check (`existsByStudentIdAndCourseId`) backed by a database unique constraint.
-  - Returning a student's enrollments (`GET /api/enrollments/student/{studentId}`) while enforcing that the path `studentId` matches the authenticated student's JWT `userId`.
-- **Internal Layering:** `EnrollmentController` -> `EnrollmentService` -> `EnrollmentRepository` + `CourseClient` (`RestClient`) + `JwtAuthenticationFilter` + `GlobalExceptionHandler`.
+  - Returning a student's enrollments (`GET /api/enrollments/my` and `GET /api/enrollments/student/{studentId}`) while deriving `studentId` from the authenticated JWT and rejecting cross-student queries with `403 Forbidden`.
+- **Internal Layering:** `EnrollmentController` -> `EnrollmentService` -> `EnrollmentRepository` + `CourseServiceClient` (`RestClient`) + `JwtAuthenticationFilter` + `GlobalExceptionHandler`.
 
 ---
 

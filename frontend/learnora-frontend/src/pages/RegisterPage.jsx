@@ -1,21 +1,36 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { AlertCircle, Clock, Lock, Mail, User } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck, User } from 'lucide-react';
 import { AuthIllustration } from '../components/AuthIllustration';
 import { SpringButton } from '../components/SpringButton';
+import { AlertBanner } from '../components/AlertBanner';
+import { useAuth } from '../context/AuthContext';
+import { normalizeAuthError } from '../services/authApi';
 import { useMotionPreferences } from '../context/MotionPreferencesContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function RegisterPage() {
+  const navigate = useNavigate();
+  const { register, isAuthenticated, isLoading, role } = useAuth();
+  const { isMotionOff, isReduced, spring } = useMotionPreferences();
+
   const [fullName, setFullName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [showConfirmPassword, setShowConfirmPassword] = useState(false);
   const [fieldErrors, setFieldErrors] = useState({});
-  const [pendingNotice, setPendingNotice] = useState(false);
-  const { isMotionOff, isReduced, spring } = useMotionPreferences();
+  const [apiError, setApiError] = useState('');
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate(role === 'ADMIN' ? '/admin' : '/dashboard', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, role, navigate]);
 
   const validate = () => {
     const errors = {};
@@ -34,8 +49,8 @@ export function RegisterPage() {
 
     if (!password) {
       errors.password = 'Password is required.';
-    } else if (password.length < 8) {
-      errors.password = 'Password must be at least 8 characters.';
+    } else if (password.length < 8 || password.length > 100) {
+      errors.password = 'Password must be between 8 and 100 characters.';
     }
 
     if (!confirmPassword) {
@@ -46,15 +61,49 @@ export function RegisterPage() {
     return errors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
+    setApiError('');
     const errors = validate();
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
-      setPendingNotice(false);
       return;
     }
-    setPendingNotice(true);
+
+    setIsSubmitting(true);
+    try {
+      const normalizedEmail = email.trim().toLowerCase();
+      await register({
+        fullName: fullName.trim(),
+        email: normalizedEmail,
+        password,
+      });
+
+      navigate('/login', {
+        replace: true,
+        state: {
+          registeredEmail: normalizedEmail,
+          registeredMessage:
+            'Student account created successfully. Sign in to continue.',
+        },
+      });
+    } catch (err) {
+      const normalized = normalizeAuthError(err);
+      setApiError(normalized.message);
+      if (normalized.fieldErrors?.length) {
+        const nextFieldErrors = {};
+        for (const fe of normalized.fieldErrors) {
+          if (fe.field && fe.message) {
+            nextFieldErrors[fe.field] = fe.message;
+          }
+        }
+        setFieldErrors((prev) => ({ ...prev, ...nextFieldErrors }));
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const cardMotion = isMotionOff
@@ -84,16 +133,15 @@ export function RegisterPage() {
           />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101F3D] px-3 py-1 text-xs font-medium text-[#32D6C0]">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Registration service pending</span>
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>Student Self-Registration</span>
             </span>
             <h1 className="mt-5 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Create your student account
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#B6C4DC]">
-              Public registration provisions a dedicated Student role so you can
-              enroll in courses and track progress once Auth Service (:8080) is
-              connected.
+              Register as a Learnora student to enroll in engineering courses
+              and track your enrollments in real time.
             </p>
           </div>
 
@@ -103,14 +151,16 @@ export function RegisterPage() {
         </div>
 
         <div className="p-8 sm:p-10 lg:col-span-7">
-          <div className="rounded-xl border border-[#4969FF]/20 bg-[#4969FF]/6 p-4 text-xs leading-relaxed text-[#101F3D]">
-            <strong>Backend status:</strong>{' '}
-            <code>POST /api/auth/register</code> on port <code>8080</code> is
-            pending implementation. Client-side rules are active; no fake
-            accounts are created locally.
-          </div>
+          {apiError && (
+            <AlertBanner
+              type="error"
+              message={apiError}
+              onDismiss={() => setApiError('')}
+              className="mb-5"
+            />
+          )}
 
-          <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-4">
+          <form onSubmit={handleSubmit} noValidate className="space-y-4">
             <div>
               <label
                 htmlFor="reg-fullname"
@@ -127,6 +177,7 @@ export function RegisterPage() {
                   id="reg-fullname"
                   type="text"
                   autoComplete="name"
+                  disabled={isSubmitting}
                   value={fullName}
                   onChange={(e) => setFullName(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.fullName)}
@@ -134,7 +185,7 @@ export function RegisterPage() {
                     fieldErrors.fullName ? 'reg-fullname-error' : undefined
                   }
                   placeholder="Ananya Sharma"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
               </div>
               {fieldErrors.fullName && (
@@ -163,12 +214,13 @@ export function RegisterPage() {
                   id="reg-email"
                   type="email"
                   autoComplete="email"
+                  disabled={isSubmitting}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'reg-email-error' : undefined}
                   placeholder="ananya.sharma@example.com"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
               </div>
               {fieldErrors.email && (
@@ -196,8 +248,9 @@ export function RegisterPage() {
                   />
                   <input
                     id="reg-password"
-                    type="password"
+                    type={showPassword ? 'text' : 'password'}
                     autoComplete="new-password"
+                    disabled={isSubmitting}
                     value={password}
                     onChange={(e) => setPassword(e.target.value)}
                     aria-invalid={Boolean(fieldErrors.password)}
@@ -205,8 +258,20 @@ export function RegisterPage() {
                       fieldErrors.password ? 'reg-password-error' : undefined
                     }
                     placeholder="Min. 8 characters"
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-10 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowPassword((prev) => !prev)}
+                    aria-label={showPassword ? 'Hide password' : 'Show password'}
+                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#51607A] hover:bg-[#E2E8F0] hover:text-[#09152B] cursor-pointer"
+                  >
+                    {showPassword ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
                 {fieldErrors.password && (
                   <p
@@ -232,8 +297,9 @@ export function RegisterPage() {
                   />
                   <input
                     id="reg-confirm-password"
-                    type="password"
+                    type={showConfirmPassword ? 'text' : 'password'}
                     autoComplete="new-password"
+                    disabled={isSubmitting}
                     value={confirmPassword}
                     onChange={(e) => setConfirmPassword(e.target.value)}
                     aria-invalid={Boolean(fieldErrors.confirmPassword)}
@@ -241,8 +307,24 @@ export function RegisterPage() {
                       fieldErrors.confirmPassword ? 'reg-confirm-error' : undefined
                     }
                     placeholder="Repeat password"
-                    className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                    className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-10 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                   />
+                  <button
+                    type="button"
+                    onClick={() => setShowConfirmPassword((prev) => !prev)}
+                    aria-label={
+                      showConfirmPassword
+                        ? 'Hide confirm password'
+                        : 'Show confirm password'
+                    }
+                    className="absolute right-2 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#51607A] hover:bg-[#E2E8F0] hover:text-[#09152B] cursor-pointer"
+                  >
+                    {showConfirmPassword ? (
+                      <EyeOff className="h-3.5 w-3.5" aria-hidden="true" />
+                    ) : (
+                      <Eye className="h-3.5 w-3.5" aria-hidden="true" />
+                    )}
+                  </button>
                 </div>
                 {fieldErrors.confirmPassword && (
                   <p
@@ -255,25 +337,20 @@ export function RegisterPage() {
               </div>
             </div>
 
-            {pendingNotice && (
-              <div
-                role="status"
-                className="flex items-start gap-3 rounded-xl border border-[#F59E0B]/40 bg-[#FEF3C7]/50 p-4 text-xs leading-relaxed text-[#09152B]"
-              >
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <span className="font-semibold">Registration pending:</span>{' '}
-                  Your details passed validation, and account creation awaits
-                  Auth Service (<code>http://localhost:8080/api/auth/register</code>).
-                </div>
-              </div>
-            )}
-
-            <SpringButton type="submit" variant="primary" className="w-full">
-              Create student account
+            <SpringButton
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Creating account...</span>
+                </>
+              ) : (
+                <span>Create student account</span>
+              )}
             </SpringButton>
           </form>
 

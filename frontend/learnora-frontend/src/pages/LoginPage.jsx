@@ -1,19 +1,44 @@
-import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { useEffect, useState } from 'react';
+import { Link, useLocation, useNavigate } from 'react-router-dom';
 import { motion } from 'motion/react';
-import { AlertCircle, Clock, Lock, Mail } from 'lucide-react';
+import { Eye, EyeOff, Loader2, Lock, Mail, ShieldCheck } from 'lucide-react';
 import { AuthIllustration } from '../components/AuthIllustration';
 import { SpringButton } from '../components/SpringButton';
+import { AlertBanner } from '../components/AlertBanner';
+import { useAuth } from '../context/AuthContext';
+import { normalizeAuthError } from '../services/authApi';
 import { useMotionPreferences } from '../context/MotionPreferencesContext';
 
 const EMAIL_REGEX = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 export function LoginPage() {
-  const [email, setEmail] = useState('');
-  const [password, setPassword] = useState('');
-  const [fieldErrors, setFieldErrors] = useState({});
-  const [pendingNotice, setPendingNotice] = useState(false);
+  const navigate = useNavigate();
+  const location = useLocation();
+  const {
+    login,
+    isAuthenticated,
+    isLoading,
+    role,
+    sessionNotice,
+    clearSessionNotice,
+  } = useAuth();
   const { isMotionOff, isReduced, spring } = useMotionPreferences();
+
+  const [email, setEmail] = useState(location.state?.registeredEmail || '');
+  const [password, setPassword] = useState('');
+  const [showPassword, setShowPassword] = useState(false);
+  const [fieldErrors, setFieldErrors] = useState({});
+  const [apiError, setApiError] = useState('');
+  const [successNotice, setSuccessNotice] = useState(
+    location.state?.registeredMessage || ''
+  );
+  const [isSubmitting, setIsSubmitting] = useState(false);
+
+  useEffect(() => {
+    if (!isLoading && isAuthenticated) {
+      navigate(role === 'ADMIN' ? '/admin' : '/dashboard', { replace: true });
+    }
+  }, [isLoading, isAuthenticated, role, navigate]);
 
   const validate = () => {
     const errors = {};
@@ -28,15 +53,54 @@ export function LoginPage() {
     return errors;
   };
 
-  const handleSubmit = (event) => {
+  const handleSubmit = async (event) => {
     event.preventDefault();
+    if (isSubmitting) return;
+
+    clearSessionNotice();
+    setSuccessNotice('');
+    setApiError('');
+
     const errors = validate();
     setFieldErrors(errors);
     if (Object.keys(errors).length > 0) {
-      setPendingNotice(false);
       return;
     }
-    setPendingNotice(true);
+
+    setIsSubmitting(true);
+    try {
+      const verifiedUser = await login({
+        email: email.trim(),
+        password,
+      });
+      setPassword('');
+
+      if (verifiedUser.role === 'ADMIN') {
+        navigate('/admin', { replace: true });
+        return;
+      }
+
+      const fromLocation = location.state?.from;
+      const fromPath =
+        fromLocation?.pathname && !fromLocation.pathname.startsWith('/admin')
+          ? `${fromLocation.pathname}${fromLocation.search || ''}`
+          : '/dashboard';
+      navigate(fromPath, { replace: true });
+    } catch (err) {
+      const normalized = normalizeAuthError(err);
+      setApiError(normalized.message);
+      if (normalized.fieldErrors?.length) {
+        const nextFieldErrors = {};
+        for (const fe of normalized.fieldErrors) {
+          if (fe.field && fe.message) {
+            nextFieldErrors[fe.field] = fe.message;
+          }
+        }
+        setFieldErrors((prev) => ({ ...prev, ...nextFieldErrors }));
+      }
+    } finally {
+      setIsSubmitting(false);
+    }
   };
 
   const cardMotion = isMotionOff
@@ -66,15 +130,15 @@ export function LoginPage() {
           />
           <div className="relative">
             <span className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-[#101F3D] px-3 py-1 text-xs font-medium text-[#32D6C0]">
-              <Clock className="h-3.5 w-3.5" aria-hidden="true" />
-              <span>Auth Service pending</span>
+              <ShieldCheck className="h-3.5 w-3.5" aria-hidden="true" />
+              <span>JWT Secured Sign-In</span>
             </span>
             <h1 className="mt-5 font-display text-2xl font-semibold tracking-tight text-white sm:text-3xl">
               Sign in to Learnora
             </h1>
             <p className="mt-3 text-sm leading-relaxed text-[#B6C4DC]">
-              Access your student enrollments or administrator catalog workspace
-              once User/Auth Service (:8080) JWT issuance is enabled.
+              Sign in with your Student or Administrator account to enroll in
+              courses, view your learning dashboard, or manage the catalog.
             </p>
           </div>
 
@@ -84,10 +148,28 @@ export function LoginPage() {
         </div>
 
         <div className="p-8 sm:p-10 lg:col-span-7">
-          <div className="rounded-xl border border-[#4969FF]/20 bg-[#4969FF]/6 p-4 text-xs leading-relaxed text-[#101F3D]">
-            <strong>Backend status:</strong> <code>POST /api/auth/login</code>{' '}
-            on port <code>8080</code> is pending implementation. Form validation is
-            live; login submission will remain pending without issuing fake tokens.
+          <div className="space-y-3">
+            {successNotice && (
+              <AlertBanner
+                type="success"
+                message={successNotice}
+                onDismiss={() => setSuccessNotice('')}
+              />
+            )}
+            {sessionNotice && (
+              <AlertBanner
+                type="warning"
+                message={sessionNotice}
+                onDismiss={clearSessionNotice}
+              />
+            )}
+            {apiError && (
+              <AlertBanner
+                type="error"
+                message={apiError}
+                onDismiss={() => setApiError('')}
+              />
+            )}
           </div>
 
           <form onSubmit={handleSubmit} noValidate className="mt-6 space-y-5">
@@ -107,12 +189,13 @@ export function LoginPage() {
                   id="login-email"
                   type="email"
                   autoComplete="email"
+                  disabled={isSubmitting}
                   value={email}
                   onChange={(e) => setEmail(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.email)}
                   aria-describedby={fieldErrors.email ? 'login-email-error' : undefined}
                   placeholder="student@learnora.dev"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
               </div>
               {fieldErrors.email && (
@@ -136,8 +219,9 @@ export function LoginPage() {
                 />
                 <input
                   id="login-password"
-                  type="password"
+                  type={showPassword ? 'text' : 'password'}
                   autoComplete="current-password"
+                  disabled={isSubmitting}
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
                   aria-invalid={Boolean(fieldErrors.password)}
@@ -145,8 +229,20 @@ export function LoginPage() {
                     fieldErrors.password ? 'login-password-error' : undefined
                   }
                   placeholder="Enter your password"
-                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-4 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none"
+                  className="w-full rounded-xl border border-[#CBD5E1] bg-[#F5F7FC] py-2.5 pl-10 pr-11 text-sm text-[#09152B] placeholder:text-[#64748B] focus:border-[#4969FF] focus:bg-white focus:outline-none disabled:opacity-60"
                 />
+                <button
+                  type="button"
+                  onClick={() => setShowPassword((prev) => !prev)}
+                  aria-label={showPassword ? 'Hide password' : 'Show password'}
+                  className="absolute right-2.5 top-1/2 flex h-7 w-7 -translate-y-1/2 items-center justify-center rounded-lg text-[#51607A] hover:bg-[#E2E8F0] hover:text-[#09152B] cursor-pointer"
+                >
+                  {showPassword ? (
+                    <EyeOff className="h-4 w-4" aria-hidden="true" />
+                  ) : (
+                    <Eye className="h-4 w-4" aria-hidden="true" />
+                  )}
+                </button>
               </div>
               {fieldErrors.password && (
                 <p
@@ -158,25 +254,20 @@ export function LoginPage() {
               )}
             </div>
 
-            {pendingNotice && (
-              <div
-                role="status"
-                className="flex items-start gap-3 rounded-xl border border-[#F59E0B]/40 bg-[#FEF3C7]/50 p-4 text-xs leading-relaxed text-[#09152B]"
-              >
-                <AlertCircle
-                  className="mt-0.5 h-4 w-4 shrink-0 text-[#B45309]"
-                  aria-hidden="true"
-                />
-                <div>
-                  <span className="font-semibold">Authentication pending:</span>{' '}
-                  Inputs passed client validation, and live sign-in awaits the Auth
-                  Service (<code>http://localhost:8080/api/auth/login</code>).
-                </div>
-              </div>
-            )}
-
-            <SpringButton type="submit" variant="primary" className="w-full">
-              Sign in
+            <SpringButton
+              type="submit"
+              variant="primary"
+              className="w-full"
+              disabled={isSubmitting}
+            >
+              {isSubmitting ? (
+                <>
+                  <Loader2 className="h-4 w-4 animate-spin" aria-hidden="true" />
+                  <span>Signing in...</span>
+                </>
+              ) : (
+                <span>Sign in</span>
+              )}
             </SpringButton>
           </form>
 

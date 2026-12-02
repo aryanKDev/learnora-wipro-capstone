@@ -7,12 +7,20 @@ import com.learnora.course.dto.CourseResponse;
 import com.learnora.course.dto.DeleteCourseResponse;
 import com.learnora.course.exception.CourseNotFoundException;
 import com.learnora.course.exception.GlobalExceptionHandler;
+import com.learnora.course.security.JwtAuthenticationFilter;
+import com.learnora.course.security.JwtValidationService;
+import com.learnora.course.security.RestAccessDeniedHandler;
+import com.learnora.course.security.RestAuthenticationEntryPoint;
 import com.learnora.course.service.CourseService;
+import com.learnora.course.testutil.TestJwtTokens;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.test.autoconfigure.web.servlet.WebMvcTest;
 import org.springframework.context.annotation.Import;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.context.bean.override.mockito.MockitoBean;
 import org.springframework.test.web.servlet.MockMvc;
 
@@ -31,7 +39,15 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @WebMvcTest(CourseController.class)
-@Import({SecurityConfig.class, GlobalExceptionHandler.class})
+@Import({
+    SecurityConfig.class,
+    GlobalExceptionHandler.class,
+    JwtAuthenticationFilter.class,
+    JwtValidationService.class,
+    RestAuthenticationEntryPoint.class,
+    RestAccessDeniedHandler.class
+})
+@ActiveProfiles("test")
 class CourseControllerTest {
 
     @Autowired
@@ -39,6 +55,9 @@ class CourseControllerTest {
 
     @Autowired
     private ObjectMapper objectMapper;
+
+    @Value("${learnora.jwt.secret}")
+    private String testJwtSecret;
 
     @MockitoBean
     private CourseService courseService;
@@ -81,6 +100,7 @@ class CourseControllerTest {
             .thenReturn(sampleResponse(102L, request.getTitle(), request.getCategory()));
 
         mockMvc.perform(post("/api/courses")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isCreated())
@@ -99,6 +119,7 @@ class CourseControllerTest {
         invalid.setFee(new BigDecimal("-10.00"));
 
         mockMvc.perform(post("/api/courses")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(invalid)))
             .andExpect(status().isBadRequest())
@@ -114,6 +135,7 @@ class CourseControllerTest {
             .thenReturn(sampleResponse(102L, request.getTitle(), request.getCategory()));
 
         mockMvc.perform(put("/api/courses/102")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken())
                 .contentType(MediaType.APPLICATION_JSON)
                 .content(objectMapper.writeValueAsString(request)))
             .andExpect(status().isOk())
@@ -125,7 +147,8 @@ class CourseControllerTest {
         when(courseService.deleteCourse(102L))
             .thenReturn(new DeleteCourseResponse("Course deleted successfully.", 102L));
 
-        mockMvc.perform(delete("/api/courses/102"))
+        mockMvc.perform(delete("/api/courses/102")
+                .header(HttpHeaders.AUTHORIZATION, "Bearer " + adminToken()))
             .andExpect(status().isOk())
             .andExpect(jsonPath("$.message").value("Course deleted successfully."))
             .andExpect(jsonPath("$.deletedCourseId").value(102));
@@ -142,6 +165,10 @@ class CourseControllerTest {
             .andExpect(status().isOk())
             .andExpect(jsonPath("$[0].id").value(101))
             .andExpect(jsonPath("$[0].category").value("Backend"));
+    }
+
+    private String adminToken() {
+        return TestJwtTokens.generateValidToken(testJwtSecret, 99L, "admin@learnora.test", "ADMIN");
     }
 
     private CourseRequest validRequest() {

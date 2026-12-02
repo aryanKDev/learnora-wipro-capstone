@@ -5,6 +5,7 @@ import { ArrowDownRight, Compass, Radio } from 'lucide-react';
 import { HeroIllustration } from './HeroIllustration';
 import { SpringButton } from './SpringButton';
 import { useMotionPreferences } from '../context/MotionPreferencesContext';
+import { useAuth } from '../context/AuthContext';
 
 export function HeroSection({
   onExploreClick,
@@ -12,6 +13,7 @@ export function HeroSection({
   totalCourses,
 }) {
   const heroRef = useRef(null);
+  const { isAuthenticated, isAdmin } = useAuth();
   const { allowFullMotion, isMotionOff, isReduced, spring } =
     useMotionPreferences();
 
@@ -116,10 +118,16 @@ export function HeroSection({
               </SpringButton>
 
               <Link
-                to="/register"
+                to={isAuthenticated ? (isAdmin ? '/admin' : '/dashboard') : '/register'}
                 className="inline-flex items-center justify-center gap-2 rounded-xl border border-white/20 bg-white/6 px-5 py-3 text-sm font-semibold text-white transition-colors hover:bg-white/12"
               >
-                <span>Create student account</span>
+                <span>
+                  {isAuthenticated
+                    ? isAdmin
+                      ? 'Open admin dashboard'
+                      : 'Open student dashboard'
+                    : 'Create student account'}
+                </span>
                 <ArrowDownRight className="h-4 w-4 text-[#32D6C0]" aria-hidden="true" />
               </Link>
             </motion.div>
