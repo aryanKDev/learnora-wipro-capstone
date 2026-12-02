@@ -23,6 +23,8 @@ Per project planning rules, **exact installed software versions are NOT assumed 
 | **React Router** | Declarative client-side routing & protected routes | `[LEARNORA-DESIGN]` | Clean route separation for Public, Student, and Admin views |
 | **Axios** | HTTP client for REST API calls | `[LEARNORA-DESIGN]` | Request/response interceptors simplify attaching `Authorization: Bearer <JWT>` and handling global `401`/`403` errors |
 | **Tailwind CSS** | Utility-first styling & responsive layout | `[LEARNORA-DESIGN]` | Rapid, consistent styling for cards, tables, forms, and responsive grids across desktop, tablet, and mobile |
+| **Motion for React (`motion/react`)** | Declarative spring physics, layout transitions & reduced-motion controls | `[LEARNORA-DESIGN]` | Hardware-accelerated UI transitions with global `MotionConfig` and user motion preferences |
+| **Lenis & Lucide React** | Smooth scrolling (Full Motion only) & crisp vector iconography | `[LEARNORA-DESIGN]` | Lightweight UI polish without heavy 3D engine overhead |
 
 ### 2.2 Backend Stack
 

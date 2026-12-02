@@ -1,0 +1,31 @@
+-- ============================================================
+-- Learnora Course Service Restricted MySQL User Setup Script
+-- Target Server: MySQL 8.4+ (127.0.0.1:3306)
+--
+-- Purpose:
+--   Creates a dedicated least-privilege MySQL user for Course Service
+--   scoped strictly to learnora_course_db.* using a MySQL-generated
+--   random password (no hardcoded secret in this file).
+--
+-- Usage (run interactively as a privileged MySQL administrator):
+--   & "C:\Program Files\MySQL\MySQL Server 8.4\bin\mysql.exe" -u root -p -h 127.0.0.1 < database/03_create_course_app_user.sql
+--
+-- IMPORTANT:
+--   1. MySQL displays the generated random password ONCE in query output.
+--      Copy it immediately; it is not stored in plaintext anywhere.
+--   2. If 'learnora_course_app'@'127.0.0.1' already exists, CREATE USER
+--      will fail with ERROR 1396 and will NOT reset the existing password.
+--      Inspect existing grants via:
+--        SHOW GRANTS FOR 'learnora_course_app'@'127.0.0.1';
+--   3. This script never alters root, never drops users/databases, and
+--      never grants global (*.*) privileges.
+-- ============================================================
+
+CREATE USER 'learnora_course_app'@'127.0.0.1'
+  IDENTIFIED BY RANDOM PASSWORD;
+
+GRANT SELECT, INSERT, UPDATE, DELETE, CREATE, ALTER, INDEX
+  ON learnora_course_db.*
+  TO 'learnora_course_app'@'127.0.0.1';
+
+FLUSH PRIVILEGES;

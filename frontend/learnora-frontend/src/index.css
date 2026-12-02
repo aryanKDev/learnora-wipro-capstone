@@ -1,0 +1,98 @@
+@import "tailwindcss";
+
+@theme {
+  --color-midnight: #09152B;
+  --color-deep-navy: #101F3D;
+  --color-electric: #4969FF;
+  --color-mint: #32D6C0;
+  --color-canvas: #F5F7FC;
+  --color-surface: #FFFFFF;
+
+  --font-display: "Sora", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+}
+
+@layer base {
+  html {
+    font-family: var(--font-sans);
+    background-color: var(--color-canvas);
+    color: var(--color-midnight);
+    scroll-behavior: smooth;
+  }
+
+  h1, h2, h3, h4, .font-display {
+    font-family: var(--font-display);
+  }
+
+  *:focus-visible {
+    outline: 2px solid #4969FF;
+    outline-offset: 2px;
+  }
+}
+
+/* Original CSS architectural grid & glow surfaces */
+.learnora-hero-grid {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.045) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.045) 1px, transparent 1px);
+  background-size: 56px 56px;
+}
+
+.learnora-light-grid {
+  background-image:
+    radial-gradient(rgba(9, 21, 43, 0.07) 1px, transparent 1px);
+  background-size: 24px 24px;
+}
+
+@keyframes learnora-shimmer {
+  0% {
+    transform: translateX(-100%);
+  }
+  100% {
+    transform: translateX(100%);
+  }
+}
+
+.learnora-skeleton {
+  position: relative;
+  overflow: hidden;
+  background-color: #E7ECF6;
+}
+
+.learnora-skeleton::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  transform: translateX(-100%);
+  background: linear-gradient(
+    90deg,
+    transparent 0%,
+    rgba(255, 255, 255, 0.65) 50%,
+    transparent 100%
+  );
+  animation: learnora-shimmer 1.4s ease-in-out infinite;
+}
+
+/* Respect global Motion Off mode and OS reduced motion */
+html[data-motion="off"] *,
+html[data-motion="off"] *::before,
+html[data-motion="off"] *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.001ms !important;
+  scroll-behavior: auto !important;
+}
+
+html[data-motion="reduced"] .learnora-skeleton::after,
+html[data-decorative-paused="true"] .learnora-decorative-css {
+  animation-play-state: paused !important;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html[data-motion="system"] {
+    scroll-behavior: auto;
+  }
+  html[data-motion="system"] .learnora-skeleton::after {
+    animation: none;
+  }
+}
