@@ -3,12 +3,13 @@
 **Online Learning & Course Enrollment Platform**  
 *Discover Skills. Enroll. Grow.*
 
-> **Development Status (Phase 2A Complete — Repository & Environment Prepared):**
-> - **Documentation:** Completed (`README.md`, `docs/01`–`docs/10`, Phase 1.1 audit complete)
-> - **Architecture Planning:** Completed (`PLANNED` blueprint approved for development)
-> - **Environment Verification:** Verified (`Git 2.51.2.windows.1`, `Java JDK 23.0.2`, `Node.js v22.17.0`, `npm 11.6.2` installed; `Maven (mvn)`, `MySQL (mysql)`, and `GitHub CLI (gh)` not found on local PATH)
-> - **Application Source Code:** Pending (No backend or frontend source code implemented yet)
-> - **Testing:** Not started (`NOT RUN`)
+> **Development Status (Phase 2B — Course Service Core Implemented & Tested; Pending MySQL Runtime & JWT Integration):**
+> - **Documentation & Planning:** Completed (`README.md`, `docs/01`–`docs/10`, Phase 1.1 audit complete; pushed to `origin/main`)
+> - **Environment Verification:** Completed (`Git 2.51.2.windows.1`, `Java JDK 23.0.2`, `Node.js v22.17.0`, `npm 11.6.2`, `MySQL Server 8.4.13` running on `127.0.0.1:3306`; Maven Wrapper `3.3.4` / Maven `3.10.2` configured per service)
+> - **Implemented:** `backend/course-service` (`:8081`) REST CRUD & search APIs, JPA entity/repository, DTO validation, `GlobalExceptionHandler`, stateless/CORS `SecurityConfig`, plus `database/` SQL scripts, `.env.example`, and initial scaffolds for `auth-service` (`:8080`) & `enrollment-service` (`:8082`)
+> - **Build & Tests Verified:** `course-service` `.\mvnw.cmd test` (`17` tests passed: `8` MockMvc, `7` Mockito unit, `2` H2 Spring Boot context/JPA) and `.\mvnw.cmd package -DskipTests` succeeded
+> - **MySQL Runtime Verified:** **Pending** (live MySQL execution against `learnora_course_db` awaits runtime `DB_USERNAME`/`DB_PASSWORD` env vars)
+> - **Pending Modules & Security:** Auth Service APIs & JWT issuance (`Phase 3`), `ADMIN` JWT protection on Course mutations (`Phase 4`), Enrollment Service APIs (`Phase 5`), React Frontend (`frontend/learnora-frontend`), and Auth/Enrollment/Frontend tests (`NOT RUN`)
 
 ---
 
@@ -108,32 +109,22 @@ flowchart LR
 
 ## 8. Folder Structure
 
-### Current State (Phase 1 — Documentation Only)
+### Current State (Phase 2B — Backend Scaffolds & Course Service Implemented)
 ```text
 learnora-wipro-capstone/
-├── docs/
-│   ├── 01_PROJECT_OVERVIEW.md
-│   ├── 02_REQUIREMENTS.md
-│   ├── 03_TECH_STACK.md
-│   ├── 04_SYSTEM_ARCHITECTURE.md
-│   ├── 05_DATABASE_DESIGN.md
-│   ├── 06_API_SPECIFICATION.md
-│   ├── 07_DEVELOPMENT_ROADMAP.md
-│   ├── 08_TEST_PLAN.md
-│   ├── 09_WIPRO_COMPLIANCE_MATRIX.md
-│   └── 10_DECISIONS_AND_ASSUMPTIONS.md
-└── README.md
-```
-
-### Planned Full Repository Structure (Phases 2–10)
-```text
-learnora-wipro-capstone/
-├── auth-service/           # Planned Spring Boot service (:8080)
-├── course-service/         # Planned Spring Boot service (:8081)
-├── enrollment-service/     # Planned Spring Boot service (:8082)
-├── learnora-frontend/      # Planned React + Vite SPA (:5173)
-├── database/               # Planned MySQL init & sample seed SQL scripts
-├── docs/                   # Phase 1 Architecture & Blueprint documentation
+├── backend/
+│   ├── auth-service/           # Spring Boot 3.5.16 scaffold (:8080, /api/auth/health)
+│   ├── course-service/         # Spring Boot 3.5.16 (:8081, CRUD + search + 17 tests passing)
+│   └── enrollment-service/     # Spring Boot 3.5.16 scaffold (:8082, /api/enrollments/health)
+├── frontend/
+│   └── learnora-frontend/      # Directory created; React + Vite app pending
+├── database/
+│   ├── 01_init_databases.sql   # MySQL schemas & tables DDL
+│   └── 02_seed_sample_courses.sql
+├── docs/                       # Phase 1 Architecture & Blueprint documentation (01–10)
+├── screenshots/                # Reserved for Phase 9 screen captures
+├── .env.example                # Placeholder environment variables (no secrets)
+├── .gitignore
 └── README.md
 ```
 
@@ -156,39 +147,45 @@ learnora-wipro-capstone/
 
 ---
 
-## 10. Planned Setup Instructions *(Not Yet Runnable)*
+## 10. Setup & Run Instructions *(Course Service Build Verified; Live MySQL Runtime Pending)*
 
-> **Note:** Source code and SQL scripts have not been generated yet. The procedure below outlines the planned local execution workflow once Phases 2–7 are implemented:
-
-1. **Verify Local Prerequisites:** Confirm compatible Java JDK, Maven, Node.js, npm, and MySQL Server installations.
-2. **Initialize MySQL Databases:** Run the planned `database/01_init_databases.sql` (and optional sample course seed script) on local MySQL (`localhost:3306`) to create `learnora_auth_db`, `learnora_course_db`, and `learnora_enrollment_db`.
-3. **Configure Environment Variables:** Set local externalized configuration (`JWT_SECRET`, database username/password, and optional initial admin bootstrap variables `LEARNORA_ADMIN_EMAIL` / `LEARNORA_ADMIN_PASSWORD` — never committed to Git).
-4. **Start Backend Microservices:** Launch `auth-service` (`8080`), `course-service` (`8081`), and `enrollment-service` (`8082`) via Maven (`mvn spring-boot:run`).
-5. **Start React Frontend:** Install npm dependencies in `learnora-frontend` and launch Vite dev server (`npm run dev` on `http://localhost:5173`).
+1. **Prerequisites:** Java `23.0.2`, Node.js `v22.17.0` / npm `11.6.2`, and MySQL Server `8.4.13` (`127.0.0.1:3306`). Backend services include Maven Wrapper (`.\mvnw.cmd`), so global Maven is not required.
+2. **Initialize MySQL Databases:** Run `database/01_init_databases.sql` (and optionally `database/02_seed_sample_courses.sql`) using your local MySQL `root` or configured user to ensure `learnora_auth_db`, `learnora_course_db`, and `learnora_enrollment_db` tables exist.
+3. **Configure Environment Variables:** Copy `.env.example` patterns into your local shell or `.env` (never committed to Git):
+   - `DB_USERNAME`, `DB_PASSWORD` (required for live MySQL connections)
+   - Optional overrides: `COURSE_DB_URL`, `AUTH_DB_URL`, `ENROLLMENT_DB_URL`, `CORS_ALLOWED_ORIGINS` (`http://localhost:5173`), `JWT_SECRET` (required in Phase 3+)
+4. **Verify & Run Course Service (`:8081`):**
+   ```powershell
+   cd D:\Learnora\backend\course-service
+   .\mvnw.cmd test
+   .\mvnw.cmd package -DskipTests
+   .\mvnw.cmd spring-boot:run
+   ```
+5. **Auth Service (`:8080`), Enrollment Service (`:8082`), and React Frontend (`:5173`):** Scaffolding/implementation in progress in subsequent phases.
 
 ---
 
-## 11. Planned API Documentation Reference
+## 11. API Documentation & Currently Implemented Endpoints
 
-The complete REST API contract—including path/query parameters, validation rules, status codes (`200`, `201`, `400`, `401`, `403`, `404`, `409`, `500`, `503`), JSON request/response examples, and uniform error schema—is defined in [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md).
+The complete REST API contract is defined in [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md).
 
-Summary of planned endpoints:
-- **Auth Service (`:8080`):** `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me`
-- **Course Service (`:8081`):** `GET /api/courses`, `GET /api/courses/{id}`, `GET /api/courses/search`, `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}`
-- **Enrollment Service (`:8082`):** `POST /api/enrollments`, `GET /api/enrollments/student/{studentId}`
+- **Course Service (`:8081`) — Implemented (Pending JWT `ADMIN` Guard on Mutations):**
+  - `GET /api/courses/health`, `GET /api/courses`, `GET /api/courses/{id}`, `GET /api/courses/search?title=&category=`, `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}`
+- **Auth Service (`:8080`) — Scaffold Only:** `GET /api/auth/health` (`register`, `login`, `me` pending Phase 3)
+- **Enrollment Service (`:8082`) — Scaffold Only:** `GET /api/enrollments/health` (`POST /api/enrollments`, `GET /api/enrollments/student/{studentId}` pending Phase 5)
 
 ---
 
 ## 12. Project Submission Deliverables Tracker
 
-| # | Required Wipro Deliverable | Planned Status |
+| # | Required Wipro Deliverable | Current Status |
 | :---: | :--- | :--- |
-| 1 | Frontend source code (`learnora-frontend`) | `PLANNED` |
-| 2 | Backend microservices source code (`auth-service`, `course-service`, `enrollment-service`) | `PLANNED` |
-| 3 | Database script (`database/`) | `PLANNED` (SQL blueprint documented in `05_DATABASE_DESIGN.md`) |
-| 4 | `README.md` | `COMPLETED (Phase 1–2A)` (to be updated with live setup/results in Phase 9) |
+| 1 | Frontend source code (`frontend/learnora-frontend`) | `PLANNED` (Directory created) |
+| 2 | Backend microservices source code (`backend/auth-service`, `backend/course-service`, `backend/enrollment-service`) | `IN_PROGRESS` (`course-service` CRUD implemented & H2-tested; `auth` & `enrollment` scaffolded) |
+| 3 | Database script (`database/`) | `CREATED` (`01_init_databases.sql`, `02_seed_sample_courses.sql`; live execution pending) |
+| 4 | `README.md` | `UPDATED (Phase 2B)` (to be finalized with live runtime & screenshots in Phase 9) |
 | 5 | API documentation / API list | `COMPLETED (Phase 1)` (`docs/06_API_SPECIFICATION.md`) |
 | 6 | Screenshots of major screens | `PLANNED` (Phase 9) |
-| 7 | Test cases / results | `SPECIFIED / NOT RUN` (`docs/08_TEST_PLAN.md`; execution in Phase 8) |
-| 8 | Git repository link (`learnora-wipro-capstone`) | `LOCAL REPO INITIALIZED (main)` — pending GitHub remote creation & push (`https://github.com/aryanKDev/learnora-wipro-capstone`) |
+| 7 | Test cases / results | `IN_PROGRESS` (`course-service`: 17 H2/MockMvc/Mockito tests passed; `08_TEST_PLAN.md` E2E cases `NOT RUN`) |
+| 8 | Git repository link (`learnora-wipro-capstone`) | `ACTIVE` (`main` pushed at `20233ef` -> https://github.com/aryanKDev/learnora-wipro-capstone) |
 | 9 | Short project demonstration | `PLANNED` (Phase 10; Dec 4 final submission) |

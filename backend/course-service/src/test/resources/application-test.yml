@@ -1,0 +1,13 @@
+spring:
+  datasource:
+    url: jdbc:h2:mem:learnora_course_test;MODE=MySQL;DB_CLOSE_DELAY=-1
+    driver-class-name: org.h2.Driver
+    username: sa
+    password:
+  jpa:
+    hibernate:
+      ddl-auto: create-drop
+
+learnora:
+  jwt:
+    secret: test-only-placeholder-secret-at-least-32-chars-long

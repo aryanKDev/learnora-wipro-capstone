@@ -1,6 +1,6 @@
 # 07 — Development Roadmap
 
-> **Status:** Phase 1 Documentation Active — **All Implementation Tasks (`PHASE 2`–`PHASE 10`) are `PLANNED`**  
+> **Status:** Phase 2B Active — **Course Service Core Implemented & H2-Tested; Pending Live MySQL Runtime, JWT Auth, Enrollment APIs, and Frontend**  
 > **Key Deadlines:**
 > - **Progress GitHub Repository Checkpoint:** 3 December 2026, before 9:00 AM IST  
 > - **Final Project Submission:** 4 December 2026
@@ -40,7 +40,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P1-T1** | Complete Technical Blueprint | Author `README.md` and `docs/01`–`docs/10` covering architecture, DB, API, roadmap, test plan, compliance, and decisions. | Critical | None | 11 Markdown files in `docs/` and root | All Wipro requirements mapped; zero contradictions; no source code created | `PLANNED` *(Phase 1 Documentation — Pending Final Sign-off)* |
+| **P1-T1** | Complete Technical Blueprint | Author `README.md` and `docs/01`–`docs/10` covering architecture, DB, API, roadmap, test plan, compliance, and decisions. | Critical | None | 11 Markdown files in `docs/` and root | All Wipro requirements mapped; zero contradictions; no source code created | `COMPLETED` |
 
 ---
 
@@ -48,10 +48,10 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P2-T1** | Environment & Toolchain Verification | Verify installed Java JDK, Maven, Node.js, npm, and MySQL versions on development machine. | Critical | P1-T1 | Verified version notes for `README.md` | Compatible versions confirmed before scaffolding | `PLANNED` |
-| **P2-T2** | Git & GitHub Repository Setup | Initialize Git, configure `.gitignore` (Java/Maven/Node/env), create `learnora-wipro-capstone` remote. | Critical | P2-T1 | Initialized repo with Phase 1 docs committed | Remote `learnora-wipro-capstone` accessible; no secrets tracked | `PLANNED` |
-| **P2-T3** | MySQL Database & Script Creation | Create `database/01_init_databases.sql` and `database/02_seed_sample_courses.sql` and execute locally. | Critical | P2-T1 | 3 MySQL schemas (`learnora_auth_db`, `learnora_course_db`, `learnora_enrollment_db`) | Tables, unique constraints, and indexes exist in MySQL | `PLANNED` |
-| **P2-T4** | Backend & Frontend Project Scaffolding | Scaffold `auth-service` (8080), `course-service` (8081), `enrollment-service` (8082), and `learnora-frontend` (5173). | Critical | P2-T2 | 3 Maven Spring Boot apps + 1 Vite React app | All 4 modules compile/start with health or base boot | `PLANNED` |
+| **P2-T1** | Environment & Toolchain Verification | Verify installed Java JDK, Maven, Node.js, npm, and MySQL versions on development machine. | Critical | P1-T1 | Verified version notes for `README.md` | Java 23.0.2, Node 22.17.0, npm 11.6.2, Git 2.51.2, MySQL 8.4.13 verified; Maven Wrapper 3.3.4 adopted | `COMPLETED` |
+| **P2-T2** | Git & GitHub Repository Setup | Initialize Git, configure `.gitignore` (Java/Maven/Node/env), create `learnora-wipro-capstone` remote. | Critical | P2-T1 | Initialized repo with Phase 1 docs committed | `main` pushed (`20233ef`) to `learnora-wipro-capstone`; no secrets tracked | `COMPLETED` |
+| **P2-T3** | MySQL Database & Script Creation | Create `database/01_init_databases.sql` and `database/02_seed_sample_courses.sql` and execute locally. | Critical | P2-T1 | 3 MySQL schemas (`learnora_auth_db`, `learnora_course_db`, `learnora_enrollment_db`) | Scripts created on disk; live MySQL execution pending | `IN_PROGRESS` |
+| **P2-T4** | Backend & Frontend Project Scaffolding | Scaffold `auth-service` (8080), `course-service` (8081), `enrollment-service` (8082), and `learnora-frontend` (5173). | Critical | P2-T2 | 3 Maven Spring Boot apps + 1 Vite React app | Backend services scaffolded (`course-service` packaged); `learnora-frontend` pending | `IN_PROGRESS` |
 
 ---
 
@@ -70,10 +70,10 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P4-T1** | Course Entity & Repository | Implement `Course` entity and `CourseRepository` with title/category search queries. | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_course_db` | All 9 fields persisted; `fee >= 0` validated | `PLANNED` |
-| **P4-T2** | Course JWT Filter & Role Rules | Add stateless `JwtAuthenticationFilter` validating `${JWT_SECRET}` and restricting writes to `ROLE_ADMIN`. | Critical | P2-T4, P3-T2 | Role-secured Course Service | `GET` public; `POST`/`PUT`/`DELETE` return `401`/`403` for non-admins | `PLANNED` |
-| **P4-T3** | Course Read & Search APIs | Implement `GET /api/courses`, `GET /api/courses/{id}`, and `GET /api/courses/search?title=&category=`. | Critical | P4-T1, P4-T2 | Read/search REST endpoints | Invalid ID returns `404`; search filters accurately | `PLANNED` |
-| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | Valid admin payloads persist; invalid fields return `400` | `PLANNED` |
+| **P4-T1** | Course Entity & Repository | Implement `Course` entity and `CourseRepository` with title/category search queries. | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_course_db` | Implemented & verified on H2; live MySQL pending | `COMPLETED` |
+| **P4-T2** | Course JWT Filter & Role Rules | Add stateless `JwtAuthenticationFilter` validating `${JWT_SECRET}` and restricting writes to `ROLE_ADMIN`. | Critical | P2-T4, P3-T2 | Role-secured Course Service | `SecurityConfig` stateless/CORS ready; temporary dev access active; JWT/`ADMIN` pending Phase 3 | `IN_PROGRESS` |
+| **P4-T3** | Course Read & Search APIs | Implement `GET /api/courses`, `GET /api/courses/{id}`, and `GET /api/courses/search?title=&category=`. | Critical | P4-T1, P4-T2 | Read/search REST endpoints | Verified via MockMvc & H2 tests; live MySQL runtime pending | `COMPLETED` |
+| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | CRUD & validation verified via MockMvc/H2; `ADMIN` JWT guard & live MySQL pending | `IN_PROGRESS` |
 
 ---
 
@@ -113,7 +113,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | **P8-T1** | Auth Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for registration, duplicate email, login success/failure, and unauthorized access. | Critical | P3-T3, P3-T4 | Passing Auth test suite | All Auth tests in [08_TEST_PLAN.md](file:///d:/Learnora/docs/08_TEST_PLAN.md) pass | `PLANNED` |
-| **P8-T2** | Course Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for CRUD, search, invalid ID, and student `403` rejection. | Critical | P4-T3, P4-T4 | Passing Course test suite | All Course tests pass | `PLANNED` |
+| **P8-T2** | Course Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for CRUD, search, invalid ID, and student `403` rejection. | Critical | P4-T3, P4-T4 | Passing Course test suite | 17 CRUD/search/validation/404 tests passing; `403` JWT rejection pending `P4-T2` | `IN_PROGRESS` |
 | **P8-T3** | Enrollment Service Automated Tests | Implement tests for valid enrollment, invalid course `404`, duplicate `409`, cross-student `403`, and Course Service `503`. | Critical | P5-T3 | Passing Enrollment test suite | All Enrollment tests pass | `PLANNED` |
 | **P8-T4** | Frontend Validation & Defect Fixing | Execute manual/UI verification checklist for forms, filters, route guards, and fix any discovered bugs. | High | P7-T1, P7-T2 | Executed test results log | Zero critical/high defects open | `PLANNED` |
 
