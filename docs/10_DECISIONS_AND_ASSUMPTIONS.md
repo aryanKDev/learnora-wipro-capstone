@@ -1,0 +1,45 @@
+# 10 — Architectural Decisions Log & Assumptions
+
+> **Status:** `PLANNED` (Phase 1 Decision Baseline)  
+> **Cross-References:** [03_TECH_STACK.md](file:///d:/Learnora/docs/03_TECH_STACK.md), [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [09_WIPRO_COMPLIANCE_MATRIX.md](file:///d:/Learnora/docs/09_WIPRO_COMPLIANCE_MATRIX.md)
+
+---
+
+## 1. Architectural & Product Decision Log
+
+| ID | Decision | Reason | Origin | Impact on Implementation |
+| :--- | :--- | :--- | :--- | :--- |
+| **DEC-01** | **Project branded as *Learnora* (referencing *SkillConnect* only as original case study)** | Establishes a distinct, professional EdTech product identity while strictly respecting Wipro attribution rules. | `LEARNORA DESIGN DECISION` | All UI headers, page titles, repository name (`learnora-wipro-capstone`), and database names (`learnora_*`) use **Learnora**. |
+| **DEC-02** | **React JS selected over Angular** | Wipro requires selecting one frontend framework; React JS enables rapid, modular UI development with clear demonstration of components, props, state, forms, and routing. | `WIPRO MANDATORY CHOICE` (React selected) | Frontend built as a React SPA (`learnora-frontend`) with Vite, React Router, Axios, and Tailwind CSS. |
+| **DEC-03** | **MySQL selected over PostgreSQL** | Wipro allows MySQL or PostgreSQL; MySQL is widely available locally on Windows and integrates seamlessly with Spring Data JPA/Hibernate. | `WIPRO MANDATORY CHOICE` (MySQL selected) | All three services configure MySQL JDBC drivers and dialect properties targeting `localhost:3306`. |
+| **DEC-04** | **Three microservices selected: User/Auth (`8080`), Course (`8081`), Enrollment (`8082`)** | Wipro mandates Course and Enrollment services and lists User/Auth as optional. Separating Auth decouples credential/JWT logic from domain services. | `WIPRO MANDATORY` (2) + `WIPRO OPTIONAL` (Auth adopted) | Three independent Maven Spring Boot modules; Course and Enrollment receive primary MVP priority. |
+| **DEC-05** | **Stateless JWT (HS256) + Spring Security + BCrypt selected for authentication** | Recommended by Wipro guideline; avoids shared HTTP session state across three independent microservices while enforcing `STUDENT` and `ADMIN` roles. | `WIPRO OPTIONAL / RECOMMENDED` | Auth Service signs JWTs with `${JWT_SECRET}`; Course and Enrollment services validate JWTs via stateless filters. |
+| **DEC-06** | **Three logically separated MySQL databases (`learnora_auth_db`, `learnora_course_db`, `learnora_enrollment_db`)** | Enforces strict microservice data ownership and prevents tight database coupling or cross-schema joins. | `LEARNORA DESIGN DECISION` | `enrollments` uses logical `student_id` and `course_id` columns with no cross-DB foreign keys; `database/01_init_databases.sql` creates all 3 schemas. |
+| **DEC-07** | **Synchronous REST communication (`RestClient`) for Enrollment-to-Course validation** | Wipro mandates Enrollment Service verify course existence via Course Service. `RestClient` provides clean synchronous HTTP calls in modern Spring Boot without Feign/WebFlux complexity. | `WIPRO MANDATORY` (REST check) + `LEARNORA DESIGN DECISION` (`RestClient`) | `CourseClient` in Enrollment Service calls `GET /api/courses/{id}` with timeouts and maps `404`/`503` cleanly. |
+| **DEC-08** | **No mandatory API Gateway** | Spring Cloud Gateway is optional in Wipro guidelines; omitting it reduces local port/routing overhead and keeps focus on core microservices and integration. | `LEARNORA DESIGN DECISION` (per Wipro optional rule) | React Axios layer uses 3 configured base URLs (`:8080`, `:8081`, `:8082`); each service enables CORS for `http://localhost:5173`. |
+| **DEC-09** | **No advanced distributed-system patterns (Kafka, Kubernetes, Docker, Eureka, Config Server, Outbox, Tracing)** | Explicitly non-mandatory under Wipro scope restrictions for a moderate-level capstone. | `WIPRO SCOPE CONTROL` | Keeps codebase clean, fast to run locally, and achievable within the 3–4 Dec 2026 deadline. |
+| **DEC-10** | **No payment gateway integration** | Explicitly out of scope; capstone focuses on catalog discovery and enrollment registration rather than financial checkout. | `WIPRO SCOPE CONTROL` | `courses.fee` is stored and displayed as informational catalog metadata (`DECIMAL(10,2)`). |
+| **DEC-11** | **No real email/SMS integration** | Explicitly out of scope; avoiding external SMTP/SMS keys prevents configuration fragility during capstone evaluation. | `WIPRO SCOPE CONTROL` | Registration, login, and enrollment confirmations are delivered via immediate in-app UI feedback (`AlertBanner`). |
+| **DEC-12** | **Controlled local `ADMIN` bootstrap via environment variables** | Public registration must never grant `ADMIN` privileges; local evaluators still need an admin login for demonstration. | `LEARNORA DESIGN DECISION` | Auth Service startup initializer creates an initial admin only when `LEARNORA_ADMIN_EMAIL` and `LEARNORA_ADMIN_PASSWORD` env vars are supplied. |
+
+---
+
+## 2. Explicit Project Assumptions
+
+1. **Local Development Environment:** All three microservices (`8080`, `8081`, `8082`), the Vite frontend (`5173`), and MySQL Server (`3306`) will run locally on the developer/evaluator workstation without containerization.
+2. **Toolchain Compatibility Check Pending:** Exact installed versions of Java JDK, Maven, Node.js, npm, and MySQL have not yet been inspected and will be verified at the start of **Phase 2** (`P2-T1`) before generating `pom.xml` or `package.json`.
+3. **Public Course Catalog Read Access:** `GET /api/courses`, `GET /api/courses/{id}`, and `GET /api/courses/search` are assumed to be publicly readable without a JWT so prospective learners can browse courses before registering, and Enrollment Service can verify course existence cleanly. All course mutations (`POST`, `PUT`, `DELETE`) remain strictly `ADMIN`-protected.
+4. **Course Deletion Behavior:** Because `learnora_enrollment_db` does not hold a physical FK to `learnora_course_db`, deleting a course in Course Service preserves historical rows in `enrollments` and relies on the UI to gracefully display `"Course no longer available"` if a referenced `courseId` returns `404`.
+5. **Single Currency Display Assumption:** Course `fee` values are stored as `DECIMAL(10, 2)` without a separate currency column; a consistent display currency symbol (e.g., INR `₹` or USD `$`, standardized in frontend formatting helper) will be used across the UI.
+6. **Governance & Identity Placeholder Policy:** Team member names, academic institution details, student personal identifiers, and administrator demo passwords are intentionally omitted from Phase 1 documentation and will never be fabricated.
+
+---
+
+## 3. Uncertainties & Open Items for Phase 2 Verification
+
+| Item | Description | Resolution Point |
+| :--- | :--- | :--- |
+| **Installed JDK & Spring Boot Version** | Confirm local JDK version (e.g., JDK 17 vs. JDK 21) so Spring Boot 3.x parent POM and `RestClient` availability match cleanly. | Phase 2 (`P2-T1`) |
+| **Installed Node.js & Vite / Tailwind Version** | Confirm local Node.js LTS version to select compatible Vite and Tailwind CSS packages. | Phase 2 (`P2-T1`) |
+| **MySQL Authentication Plugin / Local User Setup** | Verify local MySQL root/app user credentials and port `3306` availability before running `01_init_databases.sql`. | Phase 2 (`P2-T3`) |
+| **Demo Seed Data Scope** | Finalize the exact list of 6–8 realistic sample courses across 3–4 categories for `02_seed_sample_courses.sql` to showcase search and category filtering cleanly. | Phase 2 (`P2-T3`) |

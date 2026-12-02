@@ -1,0 +1,73 @@
+# ============================================================
+# Learnora (learnora-wipro-capstone) — Root .gitignore
+# ============================================================
+
+# Dependencies & Build Outputs
+node_modules/
+build/
+target/
+dist/
+out/
+
+# Environment & Local Secrets (Preserve example templates)
+.env
+.env.*
+!.env.example
+!.env.*.example
+application-local.yml
+application-local.yaml
+application-local.properties
+*.pem
+*.key
+*.p12
+*.jks
+
+# Compiled Files & Archives
+*.class
+*.jar
+*.war
+*.ear
+*.nar
+*.exe
+*.dll
+*.so
+*.o
+
+# Logs & Runtime Artifacts
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+pnpm-debug.log*
+
+# Local Database & Generated Artifacts
+*.db
+*.sqlite
+*.sqlite3
+*.h2.db
+*.mv.db
+*.trace.db
+*.dump
+*.bak
+tmp/
+temp/
+
+# IDE & Editor Temporary Files
+.idea/
+*.iml
+*.ipr
+*.iws
+.vscode/
+!.vscode/extensions.json
+.settings/
+.classpath
+.project
+.factorypath
+*.swp
+*.swo
+*~
+
+# OS Files
+.DS_Store
+Thumbs.db
+Desktop.ini
