@@ -3,7 +3,11 @@ import { Link } from 'react-router-dom';
 import { motion } from 'motion/react';
 import { ArrowRight, BookOpen, CheckCircle2, Compass, RefreshCw } from 'lucide-react';
 import { useAuth } from '../context/AuthContext';
-import { getAllCourses, normalizeApiError } from '../services/courseApi';
+import {
+  COURSE_API_BASE_URL,
+  getAllCourses,
+  normalizeApiError,
+} from '../services/courseApi';
 import {
   getMyEnrollments,
   normalizeEnrollmentError,
@@ -35,7 +39,9 @@ export function StudentDashboardPage() {
       setEnrollments(enrollmentsData);
     } catch (err) {
       if (signal?.aborted) return;
-      const isCourseErr = err?.config?.baseURL?.includes('8081');
+      const isCourseErr =
+        err?.config?.serviceName === 'Course Service' ||
+        err?.config?.baseURL === COURSE_API_BASE_URL;
       const normalized = isCourseErr
         ? normalizeApiError(err)
         : normalizeEnrollmentError(err);

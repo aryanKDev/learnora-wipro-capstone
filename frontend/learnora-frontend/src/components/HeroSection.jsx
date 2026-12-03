@@ -30,11 +30,11 @@ export function HeroSection({
     },
     loading: {
       dot: 'bg-[#4969FF]',
-      text: 'Connecting to Course Service (port 8081)',
+      text: 'Connecting to Course Service',
     },
     offline: {
       dot: 'bg-[#F59E0B]',
-      text: 'Course Service offline (port 8081)',
+      text: 'Course Service unavailable',
     },
   }[serviceStatus] || {
     dot: 'bg-[#4969FF]',

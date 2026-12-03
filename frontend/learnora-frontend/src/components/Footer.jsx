@@ -95,7 +95,7 @@ export function Footer() {
 
         <div className="mt-10 flex flex-col items-start justify-between gap-4 border-t border-white/10 pt-6 text-xs text-[#8FA2C4] sm:flex-row sm:items-center">
           <p>Learnora Platform · Discover Skills. Enroll. Grow.</p>
-          <p>Auth (:8080) · Course (:8081) · Enrollment (:8082)</p>
+          <p>Auth Service · Course Service · Enrollment Service</p>
         </div>
       </div>
     </footer>

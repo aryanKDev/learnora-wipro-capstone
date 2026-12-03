@@ -81,7 +81,7 @@ export function AdminDashboardPage() {
                 Welcome, {user?.fullName}
               </h1>
               <p className="mt-2 text-sm text-[#B6C4DC]">
-                Manage Learnora courses backed by Course Service (:8081) with
+                Manage Learnora courses backed by Course Service with
                 role-verified JWT access.
               </p>
             </div>

@@ -3,7 +3,7 @@ import { createServiceClient, normalizeServiceError } from './apiClient';
 export const COURSE_API_BASE_URL =
   import.meta.env.VITE_COURSE_API_BASE_URL || 'http://localhost:8081';
 
-const courseClient = createServiceClient(COURSE_API_BASE_URL);
+const courseClient = createServiceClient(COURSE_API_BASE_URL, 'Course Service');
 
 export function normalizeApiError(error) {
   return normalizeServiceError(error, 'Course Service', COURSE_API_BASE_URL);

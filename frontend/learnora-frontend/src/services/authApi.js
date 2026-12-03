@@ -3,7 +3,7 @@ import { createServiceClient, normalizeServiceError } from './apiClient';
 export const AUTH_API_BASE_URL =
   import.meta.env.VITE_AUTH_API_BASE_URL || 'http://localhost:8080';
 
-const authClient = createServiceClient(AUTH_API_BASE_URL);
+const authClient = createServiceClient(AUTH_API_BASE_URL, 'Auth Service');
 
 export function normalizeAuthError(error) {
   return normalizeServiceError(error, 'Auth Service', AUTH_API_BASE_URL);

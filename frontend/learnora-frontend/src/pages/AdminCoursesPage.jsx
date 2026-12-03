@@ -103,7 +103,7 @@ export function AdminCoursesPage() {
               Manage Courses
             </h1>
             <p className="mt-1 text-sm text-[#B6C4DC]">
-              Create, update, and remove courses via Course Service (:8081).
+              Create, update, and remove courses via Course Service.
             </p>
           </div>
           <Link

@@ -32,16 +32,19 @@ export function clearStoredToken() {
   setStoredToken(null);
 }
 
-export function createServiceClient(baseURL) {
+export function createServiceClient(baseURL, serviceName) {
   const client = axios.create({
     baseURL,
-    timeout: 8000,
+    timeout: 75000,
     headers: {
       Accept: 'application/json',
     },
   });
 
   client.interceptors.request.use((config) => {
+    if (serviceName && !config.serviceName) {
+      config.serviceName = serviceName;
+    }
     const token = getStoredToken();
     if (token && !config.skipAuthHeader) {
       config.headers = config.headers || {};
