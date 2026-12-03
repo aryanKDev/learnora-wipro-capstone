@@ -71,3 +71,9 @@ temp/
 .DS_Store
 Thumbs.db
 Desktop.ini
+
+# Local AI agent tooling
+.agents/
+.claude/
+.gemini/
+skills-lock.json

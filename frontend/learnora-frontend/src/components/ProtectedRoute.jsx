@@ -1,9 +1,20 @@
+import { useMemo } from 'react';
 import { Navigate, useLocation } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 
 export function ProtectedRoute({ allowedRoles, children }) {
   const { isLoading, isAuthenticated, role } = useAuth();
   const location = useLocation();
+
+  const redirectState = useMemo(
+    () => ({
+      from: {
+        pathname: location.pathname,
+        search: location.search,
+      },
+    }),
+    [location.pathname, location.search]
+  );
 
   if (isLoading) {
     return (
@@ -23,11 +34,19 @@ export function ProtectedRoute({ allowedRoles, children }) {
   }
 
   if (!isAuthenticated) {
-    return <Navigate to="/login" state={{ from: location }} replace />;
+    // Avoid re-triggering Navigate while AnimatePresence unmounts an exiting protected route.
+    if (location.pathname === '/login') {
+      return null;
+    }
+    return <Navigate to="/login" state={redirectState} replace />;
   }
 
   if (allowedRoles && !allowedRoles.includes(role)) {
-    return <Navigate to={role === 'ADMIN' ? '/admin' : '/dashboard'} replace />;
+    const fallbackPath = role === 'ADMIN' ? '/admin' : '/dashboard';
+    if (location.pathname === fallbackPath) {
+      return null;
+    }
+    return <Navigate to={fallbackPath} replace />;
   }
 
   return children;
