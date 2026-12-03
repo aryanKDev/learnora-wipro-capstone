@@ -1,7 +1,7 @@
 # 06 — REST API Specification
 
-> **Status:** `IN_PROGRESS` (Auth `:8080`, Course `:8081`, & Enrollment `:8082` Implemented & H2-Tested)
-> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [05_DATABASE_DESIGN.md](file:///d:/Learnora/docs/05_DATABASE_DESIGN.md)
+> **Status:** Implemented & Verified (Auth `:8080`, Course `:8081`, & Enrollment `:8082`; 65/65 backend automated tests passed and live MySQL/API flows verified)
+> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [05_DATABASE_DESIGN.md](05_DATABASE_DESIGN.md)
 
 ---
 

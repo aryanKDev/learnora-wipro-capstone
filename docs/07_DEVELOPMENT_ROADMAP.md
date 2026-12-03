@@ -1,6 +1,6 @@
 # 07 — Development Roadmap
 
-> **Status:** Phase 6 Full-Stack Integration Implemented & Live Student E2E Verified — **Auth (`:8080`), Course (`:8081`), Enrollment (`:8082`), & React Frontend (`:5173`) Integrated; Live `ADMIN` Browser CRUD Pending Provisioned Admin Credentials**
+> **Status:** Capstone Implementation & Regression Complete (Backend `65/65`, Frontend Unit `3/3`, Live Browser Regression `6/6` including Student & Admin CRUD flows; free cloud deployment config added in `DEPLOYMENT_FREE.md`, cloud deployment pending)
 > **Key Deadlines:**
 > - **Progress GitHub Repository Checkpoint:** 3 December 2026, before 9:00 AM IST  
 > - **Final Project Submission:** 4 December 2026
@@ -95,7 +95,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | **P6-T2** | Auth Pages (Login & Register) | Build validated `LoginPage` and `RegisterPage` (covering both Student and Admin sign-in) with inline field errors and API feedback. | Critical | P6-T1 | Authentication UI screens | Live `POST /api/auth/register` (`201`/`409`) and `POST /api/auth/login` (`401`/role redirect) verified in browser | `COMPLETED` |
 | **P6-T3** | Public Catalog, Search & Course Details | Build Home catalog, `SearchFilterBar`, `CourseCard`, `CourseDetailPage`, live enrollment modal, and global motion controls. | Critical | P6-T1 | Discovery & details UI | Live Axios integration, filtering, `404` handling, live Student enrollment (`201`), `vite build`, and browser QA verified (`:5173`) | `COMPLETED` |
 | **P6-T4** | Student Dashboard & My Enrollments | Build `StudentDashboardPage` (`/dashboard`) and `MyEnrollmentsPage` (`/my-enrollments`) with empty/loading states and live catalog enrichment. | High | P6-T1, P6-T3 | Student workspace screens | Live student summary, enrollment status badges, and MySQL-backed history verified in browser & mobile (`390x844`) | `COMPLETED` |
-| **P6-T5** | Admin Dashboard & Course Management | Build `AdminDashboardPage` (`/admin`), `AdminCoursesPage` (`/admin/courses`), `AdminCourseFormPage`, and reusable `CourseForm` for Add/Edit/Delete with confirmation modal. | Critical | P6-T1 | Admin catalog workspace | Implemented & `vite build` verified (`STUDENT` access blocked -> `/dashboard`); live `ADMIN` CRUD test pending `ADMIN` credentials | `IN_PROGRESS` |
+| **P6-T5** | Admin Dashboard & Course Management | Build `AdminDashboardPage` (`/admin`), `AdminCoursesPage` (`/admin/courses`), `AdminCourseFormPage`, and reusable `CourseForm` for Add/Edit/Delete with confirmation modal. | Critical | P6-T1 | Admin catalog workspace | Implemented, `vite build` verified, `STUDENT` access blocked (`-> /dashboard`), and live Admin UI CRUD (`201`/`200`/`404`) verified | `COMPLETED` |
 
 ---
 
@@ -104,7 +104,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
 | **P7-T1** | CORS & End-to-End Student Flow | Enable CORS for `http://localhost:5173` on all 3 services and verify Register -> Login -> Browse -> Search -> Enroll -> My Enrollments. | Critical | P3-T3, P4-T3, P5-T3, P6-T4 | Verified live Student E2E flow | Full Register -> Login -> Enroll -> My Enrollments -> Reload -> Logout flow verified live against `:8080`, `:8081`, `:8082` | `COMPLETED` |
-| **P7-T2** | End-to-End Admin Flow & Error UX | Verify Admin Login -> Add -> Edit -> Delete Course and verify `401`/`403`/`409`/`503` UI error banners. | Critical | P4-T4, P6-T5 | Verified live Admin E2E flow | `401`/`403` route & API error handling verified; live Admin CRUD run pending provisioned `ADMIN` account | `IN_PROGRESS` |
+| **P7-T2** | End-to-End Admin Flow & Error UX | Verify Admin Login -> Add -> Edit -> Delete Course and verify `401`/`403`/`409`/`503` UI error banners. | Critical | P4-T4, P6-T5 | Verified live Admin E2E flow | Live Admin UI create (`201`), update (`200`), delete (`200`), and post-delete `404` verified against `:8081`; `401`/`403`/`409` verified | `COMPLETED` |
 
 ---
 
@@ -115,7 +115,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | **P8-T1** | Auth Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for registration, duplicate email, login success/failure, bootstrap idempotency, and unauthorized access. | Critical | P3-T3, P3-T4 | Passing Auth test suite | 22/22 H2/MockMvc/Mockito tests passing (`AdminBootstrapInitializerTest` 7, `AuthControllerIntegrationTest` 6, `JwtServiceTest` 4, `AuthServiceImplTest` 4, `AuthServiceApplicationTests` 1) | `COMPLETED` |
 | **P8-T2** | Course Service Automated Tests | Implement JUnit 5 + Mockito + MockMvc tests for CRUD, search, invalid ID, and student `403` rejection. | Critical | P4-T3, P4-T4 | Passing Course test suite | 26/26 tests passing (`CourseControllerTest` 8, `CourseServiceImplTest` 7, `CourseSecurityIntegrationTest` 6, `JwtValidationServiceTest` 3, `CourseServiceApplicationTests` 2) | `COMPLETED` |
 | **P8-T3** | Enrollment Service Automated Tests | Implement tests for valid enrollment, invalid course `404`, duplicate `409`, cross-student `403`, and Course Service `503`. | Critical | P5-T3 | Passing Enrollment test suite | 17/17 H2/MockMvc/Mockito/MockRestServiceServer tests passing (`EnrollmentIntegrationTest` 6, `CourseServiceClientTest` 3, `EnrollmentServiceImplTest` 3, `JwtValidationServiceTest` 3, `EnrollmentRepositoryTest` 1, `EnrollmentServiceApplicationTests` 1) | `COMPLETED` |
-| **P8-T4** | Frontend Validation & Defect Fixing | Execute unit, build, desktop/mobile responsive, and live E2E verification for forms, filters, and route guards. | High | P7-T1, P7-T2 | Executed test results log | Formatter unit tests (`3/3`), `vite build`, live Student E2E, and `390x844` mobile QA passed (`0` console errors); Admin live CRUD pending | `IN_PROGRESS` |
+| **P8-T4** | Frontend Validation & Defect Fixing | Execute unit, build, desktop/mobile responsive, and live E2E verification for forms, filters, and route guards. | High | P7-T1, P7-T2 | Executed test results log | Formatter unit tests (`3/3`), `vite build`, live browser regression (`6/6` covering Student auth, catalog/search, enrollment, Admin CRUD, route guards, and `390x844` mobile QA with `0` console errors) passed | `COMPLETED` |
 
 ---
 
@@ -123,7 +123,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P9-T1** | Screenshots & Test Results Update | Capture screenshots of major screens, record actual test run outputs in `08_TEST_PLAN.md`, and update `README.md` run instructions. | High | P8-T1..P8-T4 | Screenshot assets + updated docs | All major Student & Admin screens documented | `PLANNED` |
+| **P9-T1** | Screenshots & Test Results Update | Capture screenshots of major screens, record actual test run outputs in `08_TEST_PLAN.md`, and update `README.md` run instructions. | High | P8-T1..P8-T4 | Screenshot assets + updated docs | 10 Student & Admin screenshots captured in `screenshots/frontend/` and `README.md` updated | `COMPLETED` |
 
 ---
 
@@ -131,4 +131,4 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, demo walkthrough, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All 9 Wipro submission deliverables verified before 4 Dec 2026 | `PLANNED` |
+| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All builds/tests (`65/65` backend, `3/3` frontend unit, `6/6` browser regression) verified; free cloud deployment config committed (live cloud deployment pending) | `COMPLETED` |

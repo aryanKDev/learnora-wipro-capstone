@@ -1,7 +1,7 @@
 # 02 — Requirements Specification & Frontend Information Architecture
 
-> **Status:** `PLANNED` (Phase 1 Specification)  
-> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md), [09_WIPRO_COMPLIANCE_MATRIX.md](file:///d:/Learnora/docs/09_WIPRO_COMPLIANCE_MATRIX.md)
+> **Status:** Historical Snapshot — Phase 1 Specification (Implemented; see [README.md](../README.md) for current status)
+> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md), [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md)
 
 ---
 

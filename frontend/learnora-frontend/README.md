@@ -6,7 +6,7 @@ React + Vite single-page application for **Learnora** (*Discover Skills. Enroll.
 
 - React 19 (ES6+ JSX) & Vite 6
 - React Router v7
-- Axios (`VITE_AUTH_API_BASE_URL=http://localhost:8080`, `VITE_COURSE_API_BASE_URL=http://localhost:8081`, `VITE_ENROLLMENT_API_BASE_URL=http://localhost:8082`)
+- Axios (`VITE_AUTH_API_BASE_URL=http://localhost:8080`, `VITE_COURSE_API_BASE_URL=http://localhost:8081`, `VITE_ENROLLMENT_API_BASE_URL=http://localhost:8082`, `75000` ms request timeout in `src/services/apiClient.js` for cloud cold starts)
 - JWT session storage via browser `sessionStorage` (`AuthContext`)
 - Tailwind CSS v4
 - Motion for React (`motion/react`)
@@ -52,4 +52,9 @@ Global motion control (`src/context/MotionPreferencesContext.jsx`) persisted in 
 npm install
 npm run dev
 npm run build
+node --test src/utils/formatters.test.js
 ```
+
+## Deployment Note
+
+`vercel.json` configures a catch-all SPA rewrite (`/(.*)` → `/index.html`) so direct navigation and page refreshes on React Router paths work on Vercel Hobby without `404` responses.

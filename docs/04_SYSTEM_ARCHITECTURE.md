@@ -1,7 +1,7 @@
 # 04 — System Architecture & Security Design
 
-> **Status:** `IN_PROGRESS` (Auth, Course JWT, & Enrollment Services Implemented & H2-Tested; Live Enrollment MySQL Run & Frontend Auth/Enrollment Integration Pending)
-> **Cross-References:** [02_REQUIREMENTS.md](file:///d:/Learnora/docs/02_REQUIREMENTS.md), [05_DATABASE_DESIGN.md](file:///d:/Learnora/docs/05_DATABASE_DESIGN.md), [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md)
+> **Status:** Historical Phase 5 Architecture Snapshot (All 3 microservices, MySQL schemas, and frontend integration are now implemented and verified; see [README.md](../README.md))
+> **Cross-References:** [02_REQUIREMENTS.md](02_REQUIREMENTS.md), [05_DATABASE_DESIGN.md](05_DATABASE_DESIGN.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
 
 ---
 

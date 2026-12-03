@@ -1,7 +1,7 @@
 # 03 — Technology Stack & Rationale
 
-> **Status:** `PLANNED` (Locked Technology Stack — Implementation Not Started)  
-> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [10_DECISIONS_AND_ASSUMPTIONS.md](file:///d:/Learnora/docs/10_DECISIONS_AND_ASSUMPTIONS.md)
+> **Status:** Historical Snapshot — Phase 1 Technology Baseline (Implemented; see [README.md](../README.md) and [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md) for verified versions and free cloud deployment stack)
+> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [10_DECISIONS_AND_ASSUMPTIONS.md](10_DECISIONS_AND_ASSUMPTIONS.md)
 
 ---
 

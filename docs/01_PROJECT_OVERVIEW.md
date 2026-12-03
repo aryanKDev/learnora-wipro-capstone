@@ -1,6 +1,6 @@
 # 01 — Project Overview
 
-> **Project Status:** Phase 1 — Documentation & Architecture Blueprint Complete (`PLANNED`, Implementation Not Started)
+> **Historical Snapshot (Phase 1 Blueprint):** Originally authored at project kickoff (`PLANNED`). All core services, frontend views, screenshots, and tests are now implemented; see [README.md](../README.md) and [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md) for current implementation and deployment status.
 
 ## 1. Project Identity
 
@@ -78,9 +78,9 @@ The architecture and documentation prioritize the official Wipro capstone evalua
 - Complete documentation, SQL scripts, and submission deliverables.
 
 ### 5.2 Explicitly Out of Scope (Scope Control)
-Per Wipro capstone scope restrictions (see [09_WIPRO_COMPLIANCE_MATRIX.md](file:///d:/Learnora/docs/09_WIPRO_COMPLIANCE_MATRIX.md) and [10_DECISIONS_AND_ASSUMPTIONS.md](file:///d:/Learnora/docs/10_DECISIONS_AND_ASSUMPTIONS.md)), the following are **excluded** to maintain moderate complexity:
+Per Wipro capstone scope restrictions (see [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md) and [10_DECISIONS_AND_ASSUMPTIONS.md](10_DECISIONS_AND_ASSUMPTIONS.md)), the following are **excluded** to maintain moderate complexity:
 - Apache Kafka or complex event-driven messaging / Outbox pattern.
-- Kubernetes or Docker orchestration.
+- Kubernetes orchestration (note: local development runs without Docker; per-service `Dockerfile`s were later added solely for free-tier cloud deployment on Render, documented in [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md)).
 - Distributed tracing or external service discovery (Eureka/Consul) and centralized Config Server.
 - Mandatory API Gateway (frontend communicates directly with each microservice over configured base URLs).
 - Payment gateway integration (course fees are displayed as informational catalog metadata).
@@ -92,13 +92,13 @@ Per Wipro capstone scope restrictions (see [09_WIPRO_COMPLIANCE_MATRIX.md](file:
 
 | Document | File | Purpose |
 | :--- | :--- | :--- |
-| **Project Overview** | [01_PROJECT_OVERVIEW.md](file:///d:/Learnora/docs/01_PROJECT_OVERVIEW.md) | Identity, problem statement, objectives, scope, evaluation alignment |
-| **Requirements Specification** | [02_REQUIREMENTS.md](file:///d:/Learnora/docs/02_REQUIREMENTS.md) | Functional, non-functional, frontend IA, security, and user-flow specifications |
-| **Technology Stack** | [03_TECH_STACK.md](file:///d:/Learnora/docs/03_TECH_STACK.md) | Locked technology choices, rationale, and version-verification policy |
-| **System Architecture** | [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md) | Microservice boundaries, ports, communication flows, security design, Mermaid diagrams |
-| **Database Design** | [05_DATABASE_DESIGN.md](file:///d:/Learnora/docs/05_DATABASE_DESIGN.md) | Three-database MySQL ownership model, schemas, constraints, indexes, SQL plan |
-| **API Specification** | [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md) | Complete REST API contract, payloads, status codes, standard error format |
-| **Development Roadmap** | [07_DEVELOPMENT_ROADMAP.md](file:///d:/Learnora/docs/07_DEVELOPMENT_ROADMAP.md) | Phased task breakdown, priorities, dependencies, and Dec 3–4, 2026 milestones |
-| **Test Plan** | [08_TEST_PLAN.md](file:///d:/Learnora/docs/08_TEST_PLAN.md) | Pre-coding test cases across Auth, Course, Enrollment, and Frontend (`NOT RUN`) |
-| **Wipro Compliance Matrix** | [09_WIPRO_COMPLIANCE_MATRIX.md](file:///d:/Learnora/docs/09_WIPRO_COMPLIANCE_MATRIX.md) | Page-by-page mapping of Wipro *SkillConnect* guidelines to Learnora |
-| **Decisions & Assumptions** | [10_DECISIONS_AND_ASSUMPTIONS.md](file:///d:/Learnora/docs/10_DECISIONS_AND_ASSUMPTIONS.md) | Architectural decision log, assumptions, constraints, and open items |
+| **Project Overview** | [01_PROJECT_OVERVIEW.md](01_PROJECT_OVERVIEW.md) | Identity, problem statement, objectives, scope, evaluation alignment |
+| **Requirements Specification** | [02_REQUIREMENTS.md](02_REQUIREMENTS.md) | Functional, non-functional, frontend IA, security, and user-flow specifications |
+| **Technology Stack** | [03_TECH_STACK.md](03_TECH_STACK.md) | Locked technology choices, rationale, and version-verification policy |
+| **System Architecture** | [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md) | Microservice boundaries, ports, communication flows, security design, Mermaid diagrams |
+| **Database Design** | [05_DATABASE_DESIGN.md](05_DATABASE_DESIGN.md) | Three-database MySQL ownership model, schemas, constraints, indexes, SQL plan |
+| **API Specification** | [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md) | Complete REST API contract, payloads, status codes, standard error format |
+| **Development Roadmap** | [07_DEVELOPMENT_ROADMAP.md](07_DEVELOPMENT_ROADMAP.md) | Phased task breakdown, priorities, dependencies, and Dec 3–4, 2026 milestones |
+| **Test Plan** | [08_TEST_PLAN.md](08_TEST_PLAN.md) | Automated and live verification test cases across Auth, Course, Enrollment, and Frontend |
+| **Wipro Compliance Matrix** | [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md) | Page-by-page mapping of Wipro *SkillConnect* guidelines to Learnora |
+| **Decisions & Assumptions** | [10_DECISIONS_AND_ASSUMPTIONS.md](10_DECISIONS_AND_ASSUMPTIONS.md) | Architectural decision log, assumptions, constraints, and open items |

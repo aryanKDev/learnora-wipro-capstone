@@ -1,7 +1,7 @@
 # 05 — Database Design & Ownership Model
 
-> **Status:** `IN_PROGRESS` (`learnora_course_db` & `learnora_auth_db` Live; `learnora_enrollment_db` Schema & `05_create_enrollment_app_user.sql` Ready, H2-Tested via `EnrollmentRepositoryTest`)
-> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](file:///d:/Learnora/docs/04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](file:///d:/Learnora/docs/06_API_SPECIFICATION.md)
+> **Status:** Historical Phase 5 Database Snapshot (All 3 MySQL schemas and `database/01`–`05` scripts are now implemented and verified; see [README.md](../README.md) and [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md) for TiDB Cloud setup)
+> **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
 
 ---
 
@@ -120,9 +120,9 @@ erDiagram
 
 ---
 
-## 4. Planned SQL Script Structure
+## 4. Planned SQL Script Structure *(Historical Phase 1 Blueprint)*
 
-During Phase 2, a consolidated `database/` script package (e.g., `database/01_init_databases.sql` and `database/02_seed_sample_courses.sql`) will be created for the required Wipro deliverable (**Database Script**). Below is the planned DDL blueprint (not yet executed):
+> **Implementation Note:** The final SQL scripts are now implemented in [database/](../database/) (`01_init_databases.sql` through `05_create_enrollment_app_user.sql`) and verified against MySQL 8.4. The original Phase 1 DDL blueprint is preserved below for reference:
 
 ```sql
 -- ============================================================
