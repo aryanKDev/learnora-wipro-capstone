@@ -6,7 +6,11 @@ import {
   useMotionPreferences,
 } from '../context/MotionPreferencesContext';
 
-export function MotionControl({ tone = 'light', align = 'right' }) {
+export function MotionControl({
+  tone = 'light',
+  align = 'right',
+  variant = 'default',
+}) {
   const [open, setOpen] = useState(false);
   const containerRef = useRef(null);
   const {
@@ -43,15 +47,25 @@ export function MotionControl({ tone = 'light', align = 'right' }) {
   }, [open]);
 
   const currentModeObj = MOTION_MODES.find((item) => item.id === mode) || MOTION_MODES[0];
+  const isFooter = variant === 'footer';
+  const animationsEnabled = !isMotionOff;
 
-  const triggerClasses =
-    tone === 'dark'
+  const triggerClasses = isFooter
+    ? 'min-h-[44px] w-full justify-between sm:w-auto sm:min-w-[210px] border-white/15 bg-[#101F3D] px-4 py-2.5 text-sm text-white hover:border-white/25 hover:bg-[#16284C] focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-[#4969FF]'
+    : tone === 'dark'
       ? 'bg-white/10 text-white border-white/15 hover:bg-white/16'
       : 'bg-white text-[#09152B] border-[#E2E8F0] hover:border-[#4969FF]/40 shadow-xs';
 
   const statusDotColor =
     effectiveMode === 'off'
       ? 'bg-[#94A3B8]'
+      : effectiveMode === 'reduced'
+        ? 'bg-[#4969FF]'
+        : 'bg-[#32D6C0]';
+
+  const switchTrackColor =
+    effectiveMode === 'off'
+      ? 'bg-white/20'
       : effectiveMode === 'reduced'
         ? 'bg-[#4969FF]'
         : 'bg-[#32D6C0]';
@@ -63,13 +77,47 @@ export function MotionControl({ tone = 'light', align = 'right' }) {
         onClick={() => setOpen((prev) => !prev)}
         aria-expanded={open}
         aria-haspopup="dialog"
-        aria-label={`Motion preferences: ${currentModeObj.label}`}
-        className={`inline-flex items-center gap-2 rounded-xl border px-3 py-2 text-xs font-medium transition-colors cursor-pointer ${triggerClasses}`}
+        aria-label={
+          isFooter
+            ? `Animations: ${animationsEnabled ? 'On' : 'Off'} (${currentModeObj.label}). Open motion preferences`
+            : `Motion preferences: ${currentModeObj.label}`
+        }
+        className={`inline-flex items-center gap-2.5 rounded-xl border font-medium transition-colors cursor-pointer ${
+          isFooter ? '' : 'px-3 py-2 text-xs '
+        }${triggerClasses}`}
       >
-        <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
-        <span className="hidden sm:inline">Motion: {currentModeObj.label}</span>
-        <span className="sm:hidden">Motion</span>
-        <span className={`h-2 w-2 rounded-full ${statusDotColor}`} aria-hidden="true" />
+        {isFooter ? (
+          <>
+            <span className="inline-flex items-center gap-2">
+              <SlidersHorizontal className="h-4 w-4 shrink-0 text-[#A9B8D4]" aria-hidden="true" />
+              <span>Animations: {animationsEnabled ? 'On' : 'Off'}</span>
+            </span>
+            <span className="inline-flex items-center gap-2">
+              {effectiveMode === 'reduced' && (
+                <span className="rounded-md bg-white/10 px-1.5 py-0.5 text-[11px] font-medium text-[#CBD5E1]">
+                  Reduced
+                </span>
+              )}
+              <span
+                className={`relative inline-flex h-5 w-9 shrink-0 items-center rounded-full transition-colors ${switchTrackColor}`}
+                aria-hidden="true"
+              >
+                <span
+                  className={`inline-block h-3.5 w-3.5 rounded-full bg-white shadow-xs transition-transform ${
+                    animationsEnabled ? 'translate-x-4.5' : 'translate-x-1'
+                  }`}
+                />
+              </span>
+            </span>
+          </>
+        ) : (
+          <>
+            <SlidersHorizontal className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
+            <span className="hidden sm:inline">Motion: {currentModeObj.label}</span>
+            <span className="sm:hidden">Motion</span>
+            <span className={`h-2 w-2 rounded-full ${statusDotColor}`} aria-hidden="true" />
+          </>
+        )}
       </button>
 
       <AnimatePresence>
@@ -77,14 +125,16 @@ export function MotionControl({ tone = 'light', align = 'right' }) {
           <motion.div
             role="dialog"
             aria-label="Motion preferences"
-            initial={isMotionOff ? false : { opacity: 0, y: 8, scale: 0.97 }}
+            initial={isMotionOff ? false : { opacity: 0, y: isFooter ? -8 : 8, scale: 0.97 }}
             animate={{ opacity: 1, y: 0, scale: 1 }}
-            exit={isMotionOff ? { opacity: 0 } : { opacity: 0, y: 6, scale: 0.97 }}
+            exit={isMotionOff ? { opacity: 0 } : { opacity: 0, y: isFooter ? -6 : 6, scale: 0.97 }}
             transition={quickSpring}
-            className={`fixed left-4 right-4 z-50 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-[#09152B] shadow-xl sm:absolute sm:top-auto sm:bottom-auto sm:mt-2 sm:w-80 ${
-              align === 'left'
-                ? 'bottom-4 sm:left-0 sm:right-auto'
-                : 'top-18 sm:left-auto sm:right-0'
+            className={`fixed left-4 right-4 z-50 rounded-2xl border border-[#E2E8F0] bg-white p-4 text-[#09152B] shadow-xl sm:absolute sm:w-80 ${
+              isFooter
+                ? 'bottom-4 sm:bottom-full sm:top-auto sm:mb-2 sm:mt-0 sm:left-0 sm:right-auto'
+                : align === 'left'
+                  ? 'bottom-4 sm:top-auto sm:bottom-auto sm:mt-2 sm:left-0 sm:right-auto'
+                  : 'top-18 sm:top-auto sm:bottom-auto sm:mt-2 sm:left-auto sm:right-0'
             }`}
           >
             <div className="flex items-start justify-between gap-3 border-b border-[#E2E8F0] pb-3">
