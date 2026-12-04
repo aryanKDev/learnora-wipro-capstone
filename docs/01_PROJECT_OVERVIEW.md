@@ -1,6 +1,6 @@
 # 01 — Project Overview
 
-> **Historical Snapshot (Phase 1 Blueprint):** Originally authored at project kickoff (`PLANNED`). All core services, frontend views, screenshots, and tests are now implemented; see [README.md](../README.md) and [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md) for current implementation and deployment status.
+> **Historical Snapshot (Phase 1 Blueprint):** Originally authored at project kickoff. This document preserves the original project scope and evaluation rationale; for the current production URLs, deployment architecture, and outstanding public-cloud checks, see [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
 
 ## 1. Project Identity
 
@@ -102,3 +102,5 @@ Per Wipro capstone scope restrictions (see [09_WIPRO_COMPLIANCE_MATRIX.md](09_WI
 | **Test Plan** | [08_TEST_PLAN.md](08_TEST_PLAN.md) | Automated and live verification test cases across Auth, Course, Enrollment, and Frontend |
 | **Wipro Compliance Matrix** | [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md) | Page-by-page mapping of Wipro *SkillConnect* guidelines to Learnora |
 | **Decisions & Assumptions** | [10_DECISIONS_AND_ASSUMPTIONS.md](10_DECISIONS_AND_ASSUMPTIONS.md) | Architectural decision log, assumptions, constraints, and open items |
+| **Cloud Deployment Record** | [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md) | Live URLs, hosting configuration, environment names, free-tier notes, verification status |
+

@@ -1,6 +1,6 @@
 # 02 — Requirements Specification & Frontend Information Architecture
 
-> **Status:** Historical Snapshot — Phase 1 Specification (Implemented; see [README.md](../README.md) for current status)
+> **Status:** Historical Phase 1 requirements baseline. The requirements are implemented in the local application; production service URLs and the still-pending public-cloud E2E checks are maintained in [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
 > **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md), [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md)
 
 ---
@@ -249,3 +249,4 @@ sequenceDiagram
         React-->>Admin: Update catalog table & show success feedback
     end
 ```
+

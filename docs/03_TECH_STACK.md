@@ -5,9 +5,19 @@
 
 ---
 
-## 1. Version Verification Policy
+## 1. Verified Version Baseline
 
-Per project planning rules, **exact installed software versions are NOT assumed or fabricated** in this Phase 1 blueprint. Before Phase 2 project scaffolding begins, the developer must verify installed toolchains in the local environment (Java JDK LTS, Maven, Node.js LTS, npm, MySQL Server) and align compatible Spring Boot and React dependency versions accordingly.
+The following versions were recorded from the local development and build environment used for the completed implementation. Recheck them before future dependency upgrades.
+
+| Tool | Verified version |
+|---|---|
+| Java JDK | `23.0.2` |
+| Spring Boot | `3.5.16` |
+| Maven Wrapper | `3.10.2` |
+| Node.js | `22.17.0` |
+| npm | `11.21.3` |
+| MySQL Server (local) | `8.4.13` |
+| Cloud database | TiDB Cloud Starter (MySQL-compatible) |
 
 ---
 
@@ -30,8 +40,8 @@ Per project planning rules, **exact installed software versions are NOT assumed 
 
 | Technology | Role in Learnora | Requirement Origin | Rationale |
 | :--- | :--- | :--- | :--- |
-| **Java (LTS)** | Core backend programming language | `[WIPRO-MANDATORY]` | Mandatory Wipro backend language; strong typing and enterprise Spring compatibility |
-| **Spring Boot** | Microservice application framework | `[WIPRO-MANDATORY]` | Embedded Tomcat servers, auto-configuration, production-ready dependency management |
+| **Java 23.0.2** | Core backend programming language | `[WIPRO-MANDATORY]` | Mandatory Wipro backend language; strong typing and enterprise Spring compatibility |
+| **Spring Boot 3.5.16** | Microservice application framework | `[WIPRO-MANDATORY]` | Embedded Tomcat servers, auto-configuration, production-ready dependency management |
 | **Spring Web (Spring MVC)** | REST controllers, JSON serialization, validation integration | `[WIPRO-MANDATORY]` | Standard foundation for building RESTful JSON APIs |
 | **Spring Data JPA (Hibernate)** | ORM & repository abstraction over MySQL | `[WIPRO-MANDATORY]` | Eliminates boilerplate SQL CRUD while supporting custom derived queries (`existsByStudentIdAndCourseId`, search queries) |
 | **Spring Security** | Authentication, password hashing (BCrypt), role-based authorization | `[WIPRO-OPTIONAL]` (Selected) | Industry-standard filter chain for stateless JWT validation and `@PreAuthorize` / URL role rules |
@@ -44,7 +54,7 @@ Per project planning rules, **exact installed software versions are NOT assumed 
 
 | Technology | Role in Learnora | Requirement Origin | Rationale |
 | :--- | :--- | :--- | :--- |
-| **MySQL Server** | Relational database engine (Port `3306`) | `[WIPRO-MANDATORY]` (Selected) | Explicitly listed in Wipro database requirements; supports three logically isolated schemas (`learnora_auth_db`, `learnora_course_db`, `learnora_enrollment_db`) |
+| **MySQL 8.4 / TiDB Cloud Starter** | Relational database engine; local MySQL on port `3306`, cloud TiDB uses TLS on port `4000` | `[WIPRO-MANDATORY]` (MySQL-compatible relational DB selected) | Local development and cloud hosting use the same MySQL-compatible schema model with three isolated service-owned schemas |
 
 ### 2.4 Testing & Quality Stack
 
@@ -62,6 +72,14 @@ Per project planning rules, **exact installed software versions are NOT assumed 
 
 ---
 
+### 2.6 Deployment Platforms (Added After the Initial Blueprint)
+
+| Platform | Role | Current deployment |
+|---|---|---|
+| **Vercel Hobby** | React/Vite static SPA hosting | [Learnora frontend](https://learnora-wipro-capstone.vercel.app) |
+| **Render Free** | Docker-based hosting for the three Spring Boot services | Auth, Course, and Enrollment services; see [Cloud Deployment Record](11_CLOUD_DEPLOYMENT_RECORD.md) |
+| **TiDB Cloud Starter** | MySQL-compatible managed database | Three service-owned schemas over TLS |
+
 ## 3. Explicitly Excluded Technologies (Scope Guardrails)
 
 To respect the Wipro capstone guideline's moderate-complexity scope, the following technologies are **intentionally excluded**:
@@ -71,5 +89,6 @@ To respect the Wipro capstone guideline's moderate-complexity scope, the followi
 | **Node.js / Express / MongoDB** | Explicitly prohibited as backend replacements; Java, Spring Boot, and MySQL are mandatory |
 | **Spring Cloud Gateway / Netflix Eureka / Config Server** | Not mandatory; direct REST communication and externalized local config keep architecture focused and debuggable |
 | **Apache Kafka / RabbitMQ / Outbox Pattern** | Event-driven messaging is explicitly out of scope |
-| **Docker / Kubernetes** | Container orchestration is not required for capstone evaluation |
+| **Kubernetes / Docker Compose orchestration** | Orchestration is not required for this capstone; per-service Dockerfiles package the three Spring Boot services for Render Free hosting |
 | **Payment Gateways / Email / SMS Providers** | Out of scope; `fee` is catalog metadata and enrollment notifications are in-app UI feedback |
+
