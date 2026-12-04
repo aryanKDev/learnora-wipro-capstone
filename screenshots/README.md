@@ -1,5 +1,9 @@
 # Learnora Screenshots
 
+**Live application:** [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app)
+
+The images below are reference UI captures from the integrated frontend. They are not represented as fresh screenshots of the current cloud deployment.
+
 Captured UI screenshots of the integrated React frontend running against the Spring Boot services are stored in [frontend/](frontend/):
 
 - [home-desktop.png](frontend/home-desktop.png) — Landing page and hero section (desktop)

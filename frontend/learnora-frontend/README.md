@@ -58,3 +58,13 @@ node --test src/utils/formatters.test.js
 ## Deployment Note
 
 `vercel.json` configures a catch-all SPA rewrite (`/(.*)` → `/index.html`) so direct navigation and page refreshes on React Router paths work on Vercel Hobby without `404` responses.
+
+
+## Production Deployment
+
+- **Live application:** [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app)
+- **Auth API:** [https://learnora-wipro-capstone-1.onrender.com](https://learnora-wipro-capstone-1.onrender.com)
+- **Course API:** [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com)
+- **Enrollment API:** [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com)
+
+Vercel builds the SPA from this directory. The production build uses `VITE_AUTH_API_BASE_URL`, `VITE_COURSE_API_BASE_URL`, and `VITE_ENROLLMENT_API_BASE_URL`; local development keeps localhost defaults in `.env.example`. CORS allowlists on deployed services are configured for the Vercel production origin. Full public-browser end-to-end testing is tracked in the root [cloud deployment record](../../docs/11_CLOUD_DEPLOYMENT_RECORD.md).
