@@ -1,17 +1,21 @@
 # 05 — Database Design & Ownership Model
 
-> **Status:** Historical Phase 5 Database Snapshot (All 3 MySQL schemas and `database/01`–`05` scripts are now implemented and verified; see [README.md](../README.md) and [DEPLOYMENT_FREE.md](../DEPLOYMENT_FREE.md) for TiDB Cloud setup)
+> **Status:** Implemented database design — local MySQL schemas and SQL scripts are complete; three corresponding schemas are provisioned on TiDB Cloud Starter for the live deployment (see [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md))
 > **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
 
 ---
 
 ## 1. Database Ownership Model
 
-Learnora uses **MySQL Server** (default port `3306`) partitioned into **three logically isolated databases**—one per microservice:
+Learnora uses a MySQL-compatible relational database partitioned into **three logically isolated schemas**—one per microservice. Local development uses MySQL Server on port `3306`; deployed services use TiDB Cloud Starter over TLS on port `4000`:
 
 1. **`learnora_auth_db`** — Owned exclusively by **User/Auth Service** (`8080`).
 2. **`learnora_course_db`** — Owned exclusively by **Course Service** (`8081`).
 3. **`learnora_enrollment_db`** — Owned exclusively by **Enrollment Service** (`8082`).
+
+### Deployed TiDB Cloud State
+
+The cloud database has been provisioned with the same three schema names and service-owned tables. Render services connect using separate least-privilege database users, TLS certificate verification, and `JPA_DDL_AUTO=none`; the application does not create or alter cloud tables at startup. The cloud Course Service schema contains the four verified catalog entries. Database passwords, the TiDB root credential, and the JWT secret are never stored in this repository.
 
 ### Microservice Data Isolation Rules
 - **No Cross-Database Joins or Foreign Keys:** The `enrollments` table in `learnora_enrollment_db` stores `student_id` and `course_id` as **logical reference columns (`BIGINT`)** only. It does **not** declare MySQL `FOREIGN KEY` constraints pointing to `learnora_auth_db.users` or `learnora_course_db.courses`.

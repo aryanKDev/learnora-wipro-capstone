@@ -1,19 +1,19 @@
 # 04 — System Architecture & Security Design
 
-> **Status:** Historical Phase 5 Architecture Snapshot (All 3 microservices, MySQL schemas, and frontend integration are now implemented and verified; see [README.md](../README.md))
+> **Status:** Implemented architecture — local microservices and frontend integration are complete. The public deployment URLs, hosting platforms, and cloud verification boundary are listed in [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md).
 > **Cross-References:** [02_REQUIREMENTS.md](02_REQUIREMENTS.md), [05_DATABASE_DESIGN.md](05_DATABASE_DESIGN.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
 
 ---
 
 ## 1. Architectural Overview
 
-Learnora follows a **decoupled, three-microservice Spring Boot architecture** paired with a **React + Vite Single-Page Application (SPA)** and **three logically separated MySQL databases** running on a shared MySQL Server instance.
+Learnora follows a **decoupled, three-microservice Spring Boot architecture** paired with a **React + Vite Single-Page Application (SPA)** and **three logically separated MySQL-compatible schemas** (local MySQL 8.4 for development; TiDB Cloud Starter for the deployed environment).
 
 ### Architectural Principles
 1. **Mandatory + Dedicated Auth Separation:** Satisfies the Wipro requirement for at least two independent microservices (**Course Service** and **Enrollment Service**), while isolating identity and JWT issuance into a third **User/Auth Service** (`[WIPRO-OPTIONAL]` adopted as `[LEARNORA-DESIGN]`).
 2. **Database-per-Service Ownership:** Each microservice owns and accesses only its dedicated MySQL database. Cross-service database queries and cross-schema foreign keys are strictly prohibited.
 3. **Synchronous REST Inter-Service Communication:** **Enrollment Service** communicates with **Course Service** via Spring `RestClient` over HTTP/REST to verify course existence before persisting an enrollment.
-4. **No Mandatory API Gateway:** Per capstone scope control, the React frontend communicates directly with the three microservice base URLs using Axios, with explicit CORS rules configured on each Spring Boot service for `http://localhost:5173`.
+4. **No Mandatory API Gateway:** Per capstone scope control, the React frontend communicates directly with the three microservice base URLs using Axios, with `CORS_ALLOWED_ORIGINS` configured per environment; deployed services allow the Vercel production origin `https://learnora-wipro-capstone.vercel.app`.
 5. **Stateless JWT Security:** Auth Service issues HS256-signed JWTs; Course Service and Enrollment Service independently validate JWT signatures, expiration, and role claims on protected endpoints.
 
 ---
@@ -55,7 +55,18 @@ flowchart TB
 | **User/Auth Service** | `auth-service` | Spring Boot + Security + JPA | `8080` | `learnora_auth_db` |
 | **Course Service** | `course-service` | Spring Boot + Security + JPA | `8081` | `learnora_course_db` |
 | **Enrollment Service** | `enrollment-service` | Spring Boot + Security + JPA + `RestClient` | `8082` | `learnora_enrollment_db` |
-| **Database Server** | Local MySQL Instance | MySQL Server | `3306` | Hosts all 3 logical schemas |
+| **Database Server** | Local MySQL / TiDB Cloud Starter | MySQL-compatible relational database | `3306` local / `4000` cloud TLS | Hosts all 3 logical schemas |
+
+### 3.1 Deployed Service Endpoints
+
+| Component | Public URL | Health route |
+|---|---|---|
+| Frontend | [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app) | `/` |
+| Auth Service | [https://learnora-wipro-capstone-1.onrender.com](https://learnora-wipro-capstone-1.onrender.com) | `/api/auth/health` |
+| Course Service | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | `/api/courses/health` |
+| Enrollment Service | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | `/api/enrollments/health` |
+
+The three backend services are independent Render Free Docker web services. The SPA is hosted on Vercel Hobby; the backend services connect over TLS to their own TiDB Cloud Starter schemas. These production URLs are separate from localhost development ports. The routes shown are the configured health-check paths; confirm live HTTP responses during the cloud smoke test.
 
 ---
 
@@ -93,7 +104,7 @@ flowchart TB
 1. **React Frontend -> Auth Service (`:8080`):** Registration, login, and `/me` profile verification; receives signed JWT.
 2. **React Frontend -> Course Service (`:8081`):** Public reads (`GET`) and `ADMIN`-authenticated writes (`POST`, `PUT`, `DELETE`).
 3. **React Frontend -> Enrollment Service (`:8082`):** `STUDENT`-authenticated enrollment creation (`POST`) and personal enrollment retrieval (`GET`).
-4. **Enrollment Service (`:8082`) -> Course Service (`:8081`):** Internal synchronous `GET /api/courses/{courseId}` via `RestClient` with explicit connect/read timeouts (e.g., 3s connect / 5s read).
+4. **Enrollment Service (`:8082`) -> Course Service (`:8081`):** Internal synchronous `GET /api/courses/{courseId}` via `RestClient` with explicit connect/read timeouts; the deployed Enrollment Service uses `15000` ms connect and `60000` ms read timeouts to accommodate Render Free cold starts.
 
 ### 5.2 Error Propagation Across Services
 

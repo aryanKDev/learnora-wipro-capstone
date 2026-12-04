@@ -15,13 +15,24 @@
 | **Course Service** | `http://localhost:8081` |
 | **Enrollment Service** | `http://localhost:8082` |
 
-### 1.2 Authentication Header
+### 1.2 Deployed Production Base URLs
+
+| Microservice | Production base URL |
+|---|---|
+| **User/Auth Service** | `https://learnora-wipro-capstone-1.onrender.com` |
+| **Course Service** | `https://learnora-wipro-capstone.onrender.com` |
+| **Enrollment Service** | `https://learnora-wipro-capstone-2.onrender.com` |
+| **Frontend** | `https://learnora-wipro-capstone.vercel.app` |
+
+Public health routes are `/api/auth/health`, `/api/courses/health`, and `/api/enrollments/health`. Configured health routes and successful service startup do not by themselves prove the complete cross-origin student/admin flow; see [08_TEST_PLAN.md](08_TEST_PLAN.md).
+
+### 1.3 Authentication Header
 Protected endpoints require a valid JWT bearer token issued by Auth Service:
 ```http
 Authorization: Bearer <jwt_token>
 ```
 
-### 1.3 Standard JSON Error Response Structure
+### 1.4 Standard JSON Error Response Structure
 Every microservice implements a `GlobalExceptionHandler` (`@RestControllerAdvice`) returning a consistent error payload:
 
 ```json
@@ -42,7 +53,7 @@ Every microservice implements a `GlobalExceptionHandler` (`@RestControllerAdvice
 
 - `fieldErrors` is included on `400 Bad Request` bean validation errors and may be omitted or an empty array `[]` on non-validation errors (`401`, `403`, `404`, `409`, `500`, `503`).
 
-### 1.4 HTTP Status Code Usage
+### 1.5 HTTP Status Code Usage
 
 | Status Code | Meaning | Typical Learnora Trigger |
 | :---: | :--- | :--- |
