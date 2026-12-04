@@ -1,6 +1,6 @@
 # 07 — Development Roadmap
 
-> **Status (4 Dec 2026):** Implementation and local regression complete (Backend `65/65`, Frontend Unit `3/3`, local Browser Regression `6/6`). Cloud deployment is complete on Vercel, Render, and TiDB Cloud Starter; full public-cloud browser E2E verification remains pending. Live URLs: [Frontend](https://learnora-wipro-capstone.vercel.app) · [Auth](https://learnora-wipro-capstone-1.onrender.com) · [Course](https://learnora-wipro-capstone.onrender.com) · [Enrollment](https://learnora-wipro-capstone-2.onrender.com).
+> **Status (5 Dec 2026):** Implementation, automated test suites (Backend `65/65`, Frontend Unit `3/3`), local browser regression (`6/6`), and manual production smoke testing (`31` checks completed and reported passed across Vercel and Render) are complete; no automated browser E2E suite exists against production. Live URLs: [Frontend](https://learnora-wipro-capstone.vercel.app) · [Auth](https://learnora-wipro-capstone-1.onrender.com) · [Course](https://learnora-wipro-capstone.onrender.com) · [Enrollment](https://learnora-wipro-capstone-2.onrender.com).
 > **Key Deadlines:**
 > - **Progress GitHub Repository Checkpoint:** 3 December 2026, before 9:00 AM IST  
 > - **Final Project Submission:** 4 December 2026
@@ -48,7 +48,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P2-T1** | Environment & Toolchain Verification | Verify installed Java JDK, Maven, Node.js, npm, and MySQL versions on development machine. | Critical | P1-T1 | Verified version notes for `README.md` | Java 23.0.2, Node 22.17.0, npm 11.6.2, Git 2.51.2, MySQL 8.4.13 verified; Maven Wrapper 3.3.4 adopted | `COMPLETED` |
+| **P2-T1** | Environment & Toolchain Verification | Verify installed Java JDK, Maven, Node.js, npm, and MySQL versions on development machine. | Critical | P1-T1 | Verified version notes for `README.md` | Java 23.0.2, Node 22.17.0, npm 11.21.3, Git 2.51.2, MySQL 8.4.13 verified; Maven 3.10.2 via Maven Wrapper 3.3.4 adopted | `COMPLETED` |
 | **P2-T2** | Git & GitHub Repository Setup | Initialize Git, configure `.gitignore` (Java/Maven/Node/env), create `learnora-wipro-capstone` remote. | Critical | P2-T1 | Initialized repo with Phase 1 docs committed | `main` pushed (`20233ef`) to `learnora-wipro-capstone`; no secrets tracked | `COMPLETED` |
 | **P2-T3** | MySQL Database & Script Creation | Create `database/01_init_databases.sql`, idempotent `02_seed_sample_courses.sql`, and `03_create_course_app_user.sql` and execute locally. | Critical | P2-T1 | 3 MySQL schemas + restricted `learnora_course_app` user | `learnora_course_db` live on MySQL 8.4.13 with 4 persisted sample courses (`POST /api/courses`) | `COMPLETED` |
 | **P2-T4** | Backend & Frontend Project Scaffolding | Scaffold `auth-service` (8080), `course-service` (8081), `enrollment-service` (8082), and `learnora-frontend` (5173). | Critical | P2-T2 | 3 Maven Spring Boot apps + 1 Vite React app | Backend services scaffolded (`course-service` H2-tested); `learnora-frontend` built & browser-verified (`:5173`) | `COMPLETED` |
@@ -57,12 +57,14 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 ### PHASE 3: Auth Service Implementation (`:8080`)
 
+> **Historical Sprint Record (Phases 3–5):** The acceptance notes below preserve the original checkpoint state recorded immediately after implementing each individual backend service (prior to full-stack integration). Any `"live MySQL ... pending"` or `"restart ... pending"` notes in Phases 3–5 are **historical and superseded** by the completed local MySQL + browser regression (`6/6` in Phases 7–8) and the **31 manual production smoke checks** documented in [08_TEST_PLAN.md](08_TEST_PLAN.md) and [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md).
+
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P3-T1** | User Entity & Repository | Implement `User` JPA entity mapped to `users` and `UserRepository` (`findByEmailIgnoreCase`, `existsByEmailIgnoreCase`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_auth_db` | Implemented & H2-verified; live MySQL verification pending | `COMPLETED` |
+| **P3-T1** | User Entity & Repository | Implement `User` JPA entity mapped to `users` and `UserRepository` (`findByEmailIgnoreCase`, `existsByEmailIgnoreCase`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_auth_db` | Implemented & H2-verified *(historical sprint note: live MySQL verification pending at Phase 3 closeout; superseded by Phases 7–11)* | `COMPLETED` |
 | **P3-T2** | JWT Provider & BCrypt Security | Configure `BCryptPasswordEncoder`, `JwtService` (HS256 via `${JWT_SECRET}`), `JwtAuthenticationFilter`, and stateless `SecurityConfig`. | Critical | P3-T1 | Token generator/validator & security filter | Tokens include `sub`, `userId`, `email`, `fullName`, `role`, `iat`, `exp`; 32+ byte secret validated | `COMPLETED` |
-| **P3-T3** | Register, Login & `/me` APIs | Implement `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` with DTO validation & `GlobalExceptionHandler`. | Critical | P3-T2 | Working Auth REST endpoints | H2/MockMvc verified: `STUDENT` forced, `409` duplicate email, `401` invalid/missing/expired token; live MySQL run pending | `COMPLETED` |
-| **P3-T4** | Controlled Admin Bootstrap | Add `@Profile("!test")` startup initializer creating initial `ADMIN` using `LEARNORA_ADMIN_EMAIL` / `LEARNORA_ADMIN_PASSWORD`. | High | P3-T1, P3-T2 | Idempotent local admin provisioning | Unit-tested (`AdminBootstrapInitializerTest`); disabled in `test` profile; live MySQL verification pending | `COMPLETED` |
+| **P3-T3** | Register, Login & `/me` APIs | Implement `POST /api/auth/register`, `POST /api/auth/login`, `GET /api/auth/me` with DTO validation & `GlobalExceptionHandler`. | Critical | P3-T2 | Working Auth REST endpoints | H2/MockMvc verified: `STUDENT` forced, `409` duplicate email, `401` invalid/missing/expired token *(historical sprint note: live MySQL run pending at Phase 3 closeout; superseded by Phases 7–11)* | `COMPLETED` |
+| **P3-T4** | Controlled Admin Bootstrap | Add `@Profile("!test")` startup initializer creating initial `ADMIN` using `LEARNORA_ADMIN_EMAIL` / `LEARNORA_ADMIN_PASSWORD`. | High | P3-T1, P3-T2 | Idempotent local admin provisioning | Unit-tested (`AdminBootstrapInitializerTest`); disabled in `test` profile *(historical sprint note: live MySQL verification pending at Phase 3 closeout; superseded by Phases 7–11)* | `COMPLETED` |
 
 ---
 
@@ -73,7 +75,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 | **P4-T1** | Course Entity & Repository | Implement `Course` entity and `CourseRepository` with title/category search queries. | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_course_db` | Implemented & verified on H2 and live MySQL 8.4.13 | `COMPLETED` |
 | **P4-T2** | Course JWT Filter & Role Rules | Add stateless `JwtAuthenticationFilter` validating `${JWT_SECRET}` and restricting writes to `ROLE_ADMIN`. | Critical | P2-T4, P3-T2 | Role-secured Course Service | Implemented with `jjwt 0.12.6`; `401`/`403`/public `GET` verified via `CourseSecurityIntegrationTest` (H2) | `COMPLETED` |
 | **P4-T3** | Course Read & Search APIs | Implement `GET /api/courses`, `GET /api/courses/{id}`, and `GET /api/courses/search?title=&category=`. | Critical | P4-T1, P4-T2 | Read/search REST endpoints | Verified via MockMvc/H2 tests and live MySQL HTTP requests (`200`, search, `404`) | `COMPLETED` |
-| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | CRUD, validation, & `ROLE_ADMIN` enforcement verified on H2; live `:8081` restart with shared `JWT_SECRET` pending | `COMPLETED` |
+| **P4-T4** | Course Admin CRUD APIs | Implement `POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}` with Bean Validation. | Critical | P4-T1, P4-T2 | Admin CRUD REST endpoints | CRUD, validation, & `ROLE_ADMIN` enforcement verified on H2 *(historical sprint note: live `:8081` restart with shared `JWT_SECRET` pending at Phase 4 closeout; superseded by Phases 7–11)* | `COMPLETED` |
 
 ---
 
@@ -81,9 +83,9 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P5-T1** | Enrollment Entity & Repository | Implement `Enrollment` entity and `EnrollmentRepository` (`existsByStudentIdAndCourseId`, `findByStudentIdOrderByEnrollmentDateDesc`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_enrollment_db` | Implemented & H2-verified (`EnrollmentRepositoryTest`); unique `(student_id, course_id)` enforced; live MySQL pending | `COMPLETED` |
+| **P5-T1** | Enrollment Entity & Repository | Implement `Enrollment` entity and `EnrollmentRepository` (`existsByStudentIdAndCourseId`, `findByStudentIdOrderByEnrollmentDateDesc`). | Critical | P2-T3, P2-T4 | JPA persistence layer for `learnora_enrollment_db` | Implemented & H2-verified (`EnrollmentRepositoryTest`); unique `(student_id, course_id)` enforced *(historical sprint note: live MySQL pending at Phase 5 closeout; superseded by Phases 7–11)* | `COMPLETED` |
 | **P5-T2** | Course Service `RestClient` | Implement `CourseServiceClient` calling `GET http://localhost:8081/api/courses/{id}` with timeout & error mapping (`404`, `503`). | Critical | P2-T4, P4-T3 | Inter-service REST client | Verified via `MockRestServiceServer` (`CourseServiceClientTest`: `200`, `404`, `503`) | `COMPLETED` |
-| **P5-T3** | Enrollment JWT Filter & APIs | Implement `POST /api/enrollments`, `GET /api/enrollments/my`, and `GET /api/enrollments/student/{studentId}` enforcing `STUDENT` role & ownership. | Critical | P5-T1, P5-T2, P3-T2 | Enrollment REST endpoints | H2/MockMvc verified (`401`/`403`/`400`/`404`/`409`/`503`); live MySQL run pending | `COMPLETED` |
+| **P5-T3** | Enrollment JWT Filter & APIs | Implement `POST /api/enrollments`, `GET /api/enrollments/my`, and `GET /api/enrollments/student/{studentId}` enforcing `STUDENT` role & ownership. | Critical | P5-T1, P5-T2, P3-T2 | Enrollment REST endpoints | H2/MockMvc verified (`401`/`403`/`400`/`404`/`409`/`503`) *(historical sprint note: live MySQL run pending at Phase 5 closeout; superseded by Phases 7–11)* | `COMPLETED` |
 
 ---
 
@@ -131,12 +133,12 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All builds/tests (`65/65` backend, `3/3` frontend unit, `6/6` browser regression) verified; production frontend and three Render services deployed; public-cloud E2E checks pending (see `08_TEST_PLAN.md`) | `COMPLETED` |
+| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All automated suites (`65/65` backend, `3/3` frontend unit), local browser regression (`6/6`), and production deployment verified (see `08_TEST_PLAN.md`) | `COMPLETED` |
 
 
-### PHASE 11: Public Cloud Smoke Test & Submission Handoff
+### PHASE 11: Public Cloud Smoke Verification & Submission Handoff
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P11-T1** | Public Health & Cross-Origin Checks | Open the deployed frontend and each service health route; inspect browser Network/Console for CORS, timeout, and API errors. | Critical | P10-T1 + cloud deployment | Public deployment smoke-test record | Record actual response status for all health endpoints and confirm frontend API calls from the Vercel origin. | `PENDING` |
-| **P11-T2** | Public Student & Admin E2E | Verify registration/login, browse/search, enrollment, duplicate prevention, My Enrollments, Admin login, course CRUD, role guards, logout, and mobile layout on the deployed site. | Critical | P11-T1 | Cloud E2E results | Capture pass/fail evidence; do not reuse local browser regression results as cloud results. | `PENDING` |
+| **P11-T1** | Public Health & Cross-Origin Checks | Open the deployed frontend and each service health route; verify `/api/auth/health`, `/api/courses/health`, and `/api/enrollments/health`. | Critical | P10-T1 + cloud deployment | Public deployment smoke-test record | All 3 health endpoints and Vercel-to-Render cross-origin API calls verified manually | `COMPLETED (Manual)` |
+| **P11-T2** | Manual Public Student & Admin Smoke Checks | Verify student login/browsing/enrollment/My Enrollments/duplicate prevention, Admin login/course CRUD, search/empty results, route protection, and course API responses on the deployed site. | Critical | P11-T1 | Cloud smoke results | **31 manual production smoke checks** completed and reported passed; no automated browser E2E suite exists against production | `COMPLETED (Manual)` |

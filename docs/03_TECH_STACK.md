@@ -9,13 +9,20 @@
 
 The following versions were recorded from the local development and build environment used for the completed implementation. Recheck them before future dependency upgrades.
 
-| Tool | Verified version |
+| Tool / Dependency | Verified version |
 |---|---|
 | Java JDK | `23.0.2` |
 | Spring Boot | `3.5.16` |
-| Maven Wrapper | `3.10.2` |
+| JJWT (`io.jsonwebtoken:jjwt-*`) | `0.12.6` |
+| Apache Maven (via Wrapper `3.3.4`) | `3.10.2` |
 | Node.js | `22.17.0` |
 | npm | `11.21.3` |
+| React / React DOM | `^19.0.0` |
+| Vite | `^6.2.0` |
+| React Router (`react-router-dom`) | `^7.4.1` |
+| Axios | `^1.8.4` |
+| Tailwind CSS (`tailwindcss` / `@tailwindcss/vite`) | `^4.1.3` |
+| Motion (`motion`) / Lenis / Lucide React | `^12.9.2` / `^1.2.3` / `^0.487.0` |
 | MySQL Server (local) | `8.4.13` |
 | Cloud database | TiDB Cloud Starter (MySQL-compatible) |
 

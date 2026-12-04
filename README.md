@@ -1,61 +1,99 @@
 # Learnora
 
-**Online Learning & Course Enrollment Platform** — *Discover Skills. Enroll. Grow.*
+**Discover Skills. Enroll. Grow.**
 
-## 1. Project Introduction
+Learnora is a full-stack online learning and course enrollment platform featuring role-based student and admin experiences, independently deployed Spring Boot microservices, and persistent database-backed enrollment management.
 
-Learnora is a full-stack course discovery and enrollment web application built with a React frontend, three independent Spring Boot microservices, and isolated MySQL schemas. It implements the functional requirements of the Wipro *SkillConnect* case study specification.
+- **Live Application:** [https://learnora-wipro-capstone.vercel.app/](https://learnora-wipro-capstone.vercel.app/)
+- **GitHub Repository:** [https://github.com/aryanKDev/learnora-wipro-capstone](https://github.com/aryanKDev/learnora-wipro-capstone)
+- **Tech Snapshot:** React 19 · Vite 6 · Tailwind CSS 4 · Java 23 · Spring Boot 3.5.16 · Spring Security (HS256 JWT) · MySQL 8.4 / TiDB Cloud Starter
+
+---
+
+## 1. Project Overview
+
+Learnora centralizes course discovery, student registration/enrollment, and administrator catalog management in a decoupled microservice architecture built for the Wipro *SkillConnect* capstone specification.
+
+- **Problem Addressed:** Replaces fragmented course lists and manual registration workflows with a searchable course catalog, role-protected administration, server-side course existence checks, and database-enforced duplicate enrollment prevention.
+- **User Roles:**
+  - **Students** register publicly (always assigned `STUDENT` role), browse and search courses, view full course details, enroll with confirmation, and track enrollments on their dashboard and **My Enrollments** page.
+  - **Administrators** sign in using a controlled `ADMIN` account (never created via public signup) and manage the course catalog (`Create`, `Read`, `Update`, `Delete`).
+- **Why Three Microservices:** Separating **Auth Service** (`8080`), **Course Service** (`8081`), and **Enrollment Service** (`8082`) isolates identity/JWT issuance, catalog management, and enrollment rules into independent Spring Boot codebases with separate database schemas.
 
 *Learnora is an independent capstone project and is not owned, certified, or endorsed by Wipro.*
 
 ---
 
-## 2. Features
+## 2. Live Application Links
 
-### Student
-- Public self-registration (`POST /api/auth/register`), with the `STUDENT` role assigned unconditionally on the backend.
-- Email/password login (`POST /api/auth/login`) returning an HS256 JWT and user summary, plus session hydration via `GET /api/auth/me`.
-- Public catalog browsing, case-insensitive title search, category filtering, and course detail pages.
-- Course enrollment with confirmation modal; Enrollment Service checks that the course exists in Course Service and blocks duplicate `(student_id, course_id)` enrollments with `409 Conflict`.
-- Student dashboard and **My Enrollments** page showing enrollment dates, status, and course metadata.
+| Component | Platform | Production URL | Health Endpoint |
+| :--- | :--- | :--- | :--- |
+| **Frontend** | Vercel Hobby | [https://learnora-wipro-capstone.vercel.app/](https://learnora-wipro-capstone.vercel.app/) | `/` |
+| **Auth Service** | Render Free (Docker) | [https://learnora-wipro-capstone-1.onrender.com](https://learnora-wipro-capstone-1.onrender.com) | [`/api/auth/health`](https://learnora-wipro-capstone-1.onrender.com/api/auth/health) |
+| **Course Service** | Render Free (Docker) | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | [`/api/courses/health`](https://learnora-wipro-capstone.onrender.com/api/courses/health) |
+| **Enrollment Service** | Render Free (Docker) | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | [`/api/enrollments/health`](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) |
 
-### Administrator
-- Protected `ADMIN` login and role-guarded `/admin` routes (`ProtectedRoute` on the frontend, `hasRole("ADMIN")` in Spring Security).
-- Optional idempotent startup bootstrap for an initial `ADMIN` account when `LEARNORA_ADMIN_EMAIL` and `LEARNORA_ADMIN_PASSWORD` are set.
-- Full course catalog CRUD (`POST /api/courses`, `PUT /api/courses/{id}`, `DELETE /api/courses/{id}`) with Bean Validation and confirmation dialogs.
+> [!NOTE]
+> **Free-Tier Hosting & Verification Status:** Render Free services spin down after 15 minutes of inactivity and may take ~45–60 seconds to cold-start on the first request. All three services share Render's 750 monthly free workspace instance-hours, so uptime pingers must not be used. **31 manual production smoke checks** have been completed and reported passed across the Vercel website and deployed Render services; no automated browser E2E suite exists against production (see [docs/11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md)).
 
 ---
 
-## 3. Technology Stack
+## 3. Core Features
 
-| Layer | Technologies |
+### Student Features
+- Public self-registration (`POST /api/auth/register`) with server-enforced `STUDENT` role and BCrypt password hashing.
+- Email/password sign-in (`POST /api/auth/login`) issuing an HS256 JWT, plus session hydration via `GET /api/auth/me`.
+- Public course catalog browsing (`/` and `/courses`), live case-insensitive title search, and category filtering.
+- Course detail view (`/courses/:id`) with program fee, instructor, duration, and enrollment status.
+- Course enrollment with confirmation modal; duplicate `(student_id, course_id)` attempts are prevented in the UI, service layer, and database (`409 Conflict`).
+- Protected **Student Dashboard** (`/dashboard`) and **My Enrollments** (`/my-enrollments`) views.
+
+### Admin Features
+- Role-protected administrator login via `/login` and `/admin` routes (`ProtectedRoute` on frontend, `hasRole("ADMIN")` in Spring Security).
+- Optional idempotent startup bootstrap for an initial `ADMIN` account when `LEARNORA_ADMIN_EMAIL` and `LEARNORA_ADMIN_PASSWORD` are configured.
+- Admin dashboard (`/admin`) with catalog summary metrics and quick links.
+- Full course CRUD (`/admin/courses`, `/admin/courses/new`, `/admin/courses/:id/edit`) backed by `POST`, `PUT`, and `DELETE /api/courses`.
+
+### Technical Features
+- Three independent Spring Boot `3.5.16` microservices with isolated database schemas and no cross-database joins or foreign keys.
+- Synchronous Enrollment -> Course verification via Spring `RestClient` (`CourseServiceClient`) with configurable connect/read timeouts and `404` / `503` handling.
+- Stateless HS256 JWT validation (JJWT `0.12.6`) across all backend services and uniform JSON `ErrorResponse` payloads via `@RestControllerAdvice`.
+- Jakarta Bean Validation on backend DTOs paired with client-side form validation.
+- Responsive React UI with `MotionControl` accessibility preferences (`System`, `Full Motion`, `Reduced Motion`, `Motion Off`, and decorative motion pause).
+
+---
+
+## 4. Technology Stack
+
+| Layer | Technologies & Verified Versions |
 | :--- | :--- |
-| **Frontend** | React 19, Vite 6, JavaScript (ES6+), React Router 7, Axios, Tailwind CSS 4, Motion (`motion/react`), Lenis, Lucide React |
-| **Backend** | Java 23, Spring Boot 3.5.16, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JJWT 0.12.6, Spring `RestClient`, Maven Wrapper 3.10.2 |
-| **Database** | MySQL 8.4 (local) / TiDB Cloud Starter (MySQL-compatible cloud database) |
-| **Testing** | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2 (in-memory MySQL mode), `MockRestServiceServer`, Node.js built-in test runner |
+| **Frontend** | React `19.0.0`, Vite `6.2.0`, JavaScript (ES6+), React Router `7.4.1`, Axios `1.8.4`, Tailwind CSS `4.1.3`, Motion `12.9.2` (`motion/react`), Lenis `1.2.3`, Lucide React `0.487.0` |
+| **Backend** | Java `23` (`23.0.2`), Spring Boot `3.5.16`, Spring Web, Spring Data JPA, Spring Security, Jakarta Bean Validation, JJWT `0.12.6`, Spring `RestClient`, Apache Maven `3.10.2` (Maven Wrapper `3.3.4`) |
+| **Database** | MySQL `8.4` (local development, port `3306`) / TiDB Cloud Starter (MySQL-compatible cloud database, TLS port `4000`); isolated schemas `learnora_auth_db`, `learnora_course_db`, `learnora_enrollment_db` |
+| **Authentication** | Stateless HS256 JWT (`Authorization: Bearer <ACCESS_TOKEN>`) and `BCryptPasswordEncoder` password hashing |
+| **Testing** | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2 (in-memory MySQL mode), `MockRestServiceServer`, Node.js built-in test runner (`node --test`) |
 | **Deployment** | Vercel Hobby (SPA), Render Free (Docker containers), TiDB Cloud Starter |
 
 ---
 
-## 4. Architecture and Microservices
+## 5. Architecture & Microservices
 
-Learnora uses three independent Spring Boot services without a central API gateway. Each service owns its own database schema, and the React frontend communicates directly with each service over configured base URLs (`VITE_AUTH_API_BASE_URL`, `VITE_COURSE_API_BASE_URL`, `VITE_ENROLLMENT_API_BASE_URL`).
+Learnora runs without a central API gateway, service discovery, or message broker. The React SPA communicates directly with each microservice over configured base URLs (`VITE_AUTH_API_BASE_URL`, `VITE_COURSE_API_BASE_URL`, `VITE_ENROLLMENT_API_BASE_URL`), and each microservice owns a dedicated database schema.
 
 ```mermaid
 flowchart LR
-    UI["React + Vite SPA<br/>(learnora-frontend)"]
+    UI["React + Vite SPA<br/>(learnora-frontend :5173)"]
     Auth["Auth Service<br/>(auth-service :8080)"]
     Course["Course Service<br/>(course-service :8081)"]
     Enroll["Enrollment Service<br/>(enrollment-service :8082)"]
 
-    AuthDB[("learnora_auth_db")]
-    CourseDB[("learnora_course_db")]
-    EnrollDB[("learnora_enrollment_db")]
+    AuthDB[("learnora_auth_db<br/>(users)")]
+    CourseDB[("learnora_course_db<br/>(courses)")]
+    EnrollDB[("learnora_enrollment_db<br/>(enrollments)")]
 
-    UI -->|"Register / Login / Profile"| Auth
+    UI -->|"Register / Login / /me (JWT)"| Auth
     UI -->|"Catalog Read & Admin CRUD"| Course
-    UI -->|"Enroll & My Enrollments"| Enroll
+    UI -->|"Enroll & My Enrollments (JWT)"| Enroll
     Enroll -->|"GET /api/courses/{id} (RestClient)"| Course
 
     Auth --- AuthDB
@@ -63,52 +101,42 @@ flowchart LR
     Enroll --- EnrollDB
 ```
 
-| Service | Directory | Local Port | Owned Schema | Responsibility |
+| Service | Directory | Local Port | Owned Schema | Core Responsibility |
 | :--- | :--- | :---: | :--- | :--- |
-| **Auth Service** | `backend/auth-service` | `8080` | `learnora_auth_db` | Registration, BCrypt hashing, login, HS256 JWT issuance, `/api/auth/me`, optional Admin bootstrap |
+| **Auth Service** | `backend/auth-service` | `8080` | `learnora_auth_db` | Student registration, BCrypt hashing, login, HS256 JWT issuance, `/api/auth/me`, optional `ADMIN` bootstrap |
 | **Course Service** | `backend/course-service` | `8081` | `learnora_course_db` | Public course listing/search/detail endpoints and `ADMIN`-only create/update/delete |
 | **Enrollment Service** | `backend/enrollment-service` | `8082` | `learnora_enrollment_db` | `STUDENT`-only enrollment, duplicate prevention, student enrollment queries, synchronous `RestClient` check against Course Service |
 
-When a student submits `POST /api/enrollments`, Enrollment Service extracts `studentId` from the validated JWT principal, calls `GET /api/courses/{id}` on Course Service (`CourseServiceClient`) to verify the course exists, checks `existsByStudentIdAndCourseId`, and catches database unique-constraint violations as `409 Conflict`.
+> For detailed sequence flows, error propagation, and database design, see [docs/04_SYSTEM_ARCHITECTURE.md](docs/04_SYSTEM_ARCHITECTURE.md) and [docs/05_DATABASE_DESIGN.md](docs/05_DATABASE_DESIGN.md).
 
-### Repository Structure
+---
+
+## 6. Project Directory Structure
 
 ```text
 learnora-wipro-capstone/
 ├── backend/
-│   ├── auth-service/                 # Auth Service + Dockerfile
-│   ├── course-service/               # Course Service + Dockerfile
-│   └── enrollment-service/           # Enrollment Service + Dockerfile
+│   ├── auth-service/                 # Auth Service (Spring Boot + Dockerfile + tests)
+│   ├── course-service/               # Course Service (Spring Boot + Dockerfile + tests)
+│   └── enrollment-service/           # Enrollment Service (Spring Boot + Dockerfile + tests)
 ├── frontend/
-│   └── learnora-frontend/            # React + Vite SPA + vercel.json
+│   └── learnora-frontend/            # React + Vite SPA + vercel.json + unit tests
 ├── database/
-│   ├── 01_init_databases.sql         # Schemas and tables
-│   ├── 02_seed_sample_courses.sql    # Idempotent sample courses
+│   ├── 01_init_databases.sql         # Creates all 3 schemas, tables, constraints, and indexes
+│   ├── 02_seed_sample_courses.sql    # Idempotently seeds the 4 catalog courses if empty
 │   ├── 03_create_course_app_user.sql # Local MySQL user for Course Service
 │   ├── 04_create_auth_app_user.sql   # Local MySQL user for Auth Service
 │   └── 05_create_enrollment_app_user.sql # Local MySQL user for Enrollment Service
-├── scripts/dev/                      # Interactive PowerShell launchers
-├── docs/                             # Architecture, DB, API, test, and deployment docs (01–11)
-├── screenshots/frontend/             # Desktop and mobile UI captures
-├── DEPLOYMENT_FREE.md                # Vercel + Render + TiDB free deployment guide
-└── .env.example
+├── scripts/dev/                      # Interactive PowerShell launchers for local dev
+├── docs/                             # Central documentation index & 01–11 technical specs
+├── screenshots/frontend/             # Desktop and mobile UI screenshots
+├── DEPLOYMENT_FREE.md                # Canonical Vercel + Render + TiDB deployment guide
+└── .env.example                      # Backend environment variable placeholder template
 ```
 
 ---
 
-## 5. Database Structure
-
-The three services own separate logical schemas with no cross-database joins or foreign keys:
-
-- **`learnora_auth_db.users`** — `id`, `full_name`, `email` (unique `uk_users_email`), `password_hash`, `role` (`CHECK (role IN ('STUDENT', 'ADMIN'))`), `created_at`.
-- **`learnora_course_db.courses`** — `id`, `title` (`idx_courses_title`), `category` (`idx_courses_category`), `description`, `duration`, `trainer`, `fee` (`DECIMAL(10,2)`, `CHECK (fee >= 0)`), `created_at`, `updated_at`.
-- **`learnora_enrollment_db.enrollments`** — `id`, `student_id`, `course_id`, `enrollment_date`, `status` (`CHECK (status IN ('ENROLLED', 'CANCELLED'))`), unique constraint `uk_enrollments_student_course (student_id, course_id)`, and `idx_enrollments_student_id`.
-
-Because `enrollments` stores logical `student_id` and `course_id` values rather than foreign keys, deleting a course in Course Service leaves existing enrollment rows intact and the frontend displays a fallback notice if `GET /api/courses/{id}` returns `404`.
-
----
-
-## 6. Application Screenshots
+## 7. Application Screenshots
 
 | Home & Catalog | Course Details |
 | :---: | :---: |
@@ -116,66 +144,116 @@ Because `enrollments` stores logical `student_id` and `course_id` values rather 
 | **Student Dashboard** | **Admin Dashboard** |
 | ![Learnora Student Dashboard](screenshots/frontend/student-dashboard.png) | ![Learnora Admin Dashboard](screenshots/frontend/admin-dashboard.png) |
 
-All 10 captured screens (including mobile `390x844`, login, register, catalog, enrollments, and 404 views) are indexed in [screenshots/README.md](screenshots/README.md) and stored in [screenshots/frontend/](screenshots/frontend/).
+All 10 captured screens (desktop, mobile `390x844`, login, register, catalog, enrollments, and 404 views) are indexed in [screenshots/README.md](screenshots/README.md).
 
 ---
 
-## 7. API Overview
+## 8. API Overview
 
-Full request/response payloads and error schemas are documented in [docs/06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md).
+Swagger/OpenAPI is not integrated into the services; the canonical source-verified API specification covering all **15 endpoints** (with DTO validation rules, headers, status codes, and JSON payloads) is in [docs/06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md).
 
-### Auth Service (`backend/auth-service`)
-
-| Method | Endpoint | Access |
-| :--- | :--- | :--- |
-| `GET` | `/api/auth/health` | Public |
-| `POST` | `/api/auth/register` | Public (always creates `STUDENT`) |
-| `POST` | `/api/auth/login` | Public |
-| `GET` | `/api/auth/me` | Authenticated JWT |
-
-### Course Service (`backend/course-service`)
-
-| Method | Endpoint | Access |
-| :--- | :--- | :--- |
-| `GET` | `/api/courses/health` | Public |
-| `GET` | `/api/courses` | Public |
-| `GET` | `/api/courses/{id}` | Public |
-| `GET` | `/api/courses/search` | Public (`title`, `category` query params) |
-| `POST` | `/api/courses` | `ADMIN` |
-| `PUT` | `/api/courses/{id}` | `ADMIN` |
-| `DELETE` | `/api/courses/{id}` | `ADMIN` |
-
-### Enrollment Service (`backend/enrollment-service`)
-
-| Method | Endpoint | Access |
-| :--- | :--- | :--- |
-| `GET` | `/api/enrollments/health` | Public |
-| `POST` | `/api/enrollments` | `STUDENT` |
-| `GET` | `/api/enrollments/my` | `STUDENT` |
-| `GET` | `/api/enrollments/student/{studentId}` | `STUDENT` (must match JWT `userId`) |
+| Service | Method | Endpoint | Access |
+| :--- | :--- | :--- | :--- |
+| **Auth** (`:8080`) | `GET` | `/api/auth/health` | Public |
+| **Auth** (`:8080`) | `POST` | `/api/auth/register` | Public (always creates `STUDENT`) |
+| **Auth** (`:8080`) | `POST` | `/api/auth/login` | Public |
+| **Auth** (`:8080`) | `GET` | `/api/auth/me` | Authenticated JWT |
+| **Course** (`:8081`) | `GET` | `/api/courses/health` | Public |
+| **Course** (`:8081`) | `GET` | `/api/courses` | Public |
+| **Course** (`:8081`) | `GET` | `/api/courses/{id}` | Public |
+| **Course** (`:8081`) | `GET` | `/api/courses/search` | Public (`title`, `category` query params) |
+| **Course** (`:8081`) | `POST` | `/api/courses` | `ADMIN` |
+| **Course** (`:8081`) | `PUT` | `/api/courses/{id}` | `ADMIN` |
+| **Course** (`:8081`) | `DELETE` | `/api/courses/{id}` | `ADMIN` |
+| **Enrollment** (`:8082`) | `GET` | `/api/enrollments/health` | Public |
+| **Enrollment** (`:8082`) | `POST` | `/api/enrollments` | `STUDENT` |
+| **Enrollment** (`:8082`) | `GET` | `/api/enrollments/my` | `STUDENT` |
+| **Enrollment** (`:8082`) | `GET` | `/api/enrollments/student/{studentId}` | `STUDENT` (must match JWT `userId`) |
 
 ---
 
-## 8. Prerequisites and Installation
+## 9. Local Setup and Installation
 
-### Verified Local Toolchain
-- **Java JDK:** `23.0.2` (Maven Wrapper `3.10.2` is included in each service)
-- **Node.js / npm:** `v22.17.0` / `11.21.3`
-- **MySQL Server:** `8.4` (for local development)
+### Prerequisites
+- **Git**
+- **Java JDK `23`** (`23.0.2` verified; Maven Wrapper `3.3.4` / Maven `3.10.2` is included in each service)
+- **Node.js `22.x` & npm `11.x`** (`v22.17.0` / `11.21.3` verified)
+- **MySQL Server `8.4`** (running locally on `127.0.0.1:3306`)
 
-### 1. Initialize Local MySQL
-Run the scripts in `database/` in order as a MySQL administrator (`127.0.0.1:3306`):
+### Step 1 — Clone the Repository
 
-1. `database/01_init_databases.sql` — creates the three schemas and tables.
-2. `database/02_seed_sample_courses.sql` — inserts 4 starter courses if `courses` is empty.
-3. `database/03_create_course_app_user.sql` — creates `'learnora_course_app'@'127.0.0.1'` with a MySQL-generated random password.
-4. `database/04_create_auth_app_user.sql` — creates `'learnora_auth_app'@'127.0.0.1'` with a MySQL-generated random password.
-5. `database/05_create_enrollment_app_user.sql` — creates `'learnora_enrollment_app'@'127.0.0.1'` with a MySQL-generated random password.
+```bash
+git clone https://github.com/aryanKDev/learnora-wipro-capstone.git
+cd learnora-wipro-capstone
+```
 
-Record each generated password when running scripts `03`–`05` so you can pass them to the service launchers.
+### Step 2 — Initialize Local MySQL (Local Development Only)
 
-### 2. Start the Backend Services
-Open three separate PowerShell terminals at the repository root and run:
+For local development against MySQL `8.4` (`127.0.0.1:3306`), run the scripts in `database/` in order as a MySQL administrator:
+
+1. `database/01_init_databases.sql` — creates `learnora_auth_db`, `learnora_course_db`, and `learnora_enrollment_db` with tables, constraints, and indexes.
+2. `database/02_seed_sample_courses.sql` — idempotently inserts the 4 starter courses if `courses` is empty.
+3. `database/03_create_course_app_user.sql` — creates local MySQL user `'learnora_course_app'@'127.0.0.1'` with a MySQL-generated random password.
+4. `database/04_create_auth_app_user.sql` — creates local MySQL user `'learnora_auth_app'@'127.0.0.1'` with a MySQL-generated random password.
+5. `database/05_create_enrollment_app_user.sql` — creates local MySQL user `'learnora_enrollment_app'@'127.0.0.1'` with a MySQL-generated random password.
+
+Record each generated password from scripts `03`–`05` when MySQL outputs it (never commit passwords to Git).
+
+> [!IMPORTANT]
+> **Production TiDB Cloud Separation:** Scripts `03`–`05` are strictly for **local MySQL** (`@'127.0.0.1'`). The deployed TiDB Cloud Starter database already has its three schemas and scoped production TiDB SQL users provisioned — never run local user-creation scripts against the production database.
+
+### Step 3 — Install Frontend Dependencies
+
+```powershell
+cd frontend\learnora-frontend
+Copy-Item .env.example .env -ErrorAction Ignore
+npm install
+cd ..\..
+```
+
+---
+
+## 10. Environment Variables
+
+Never commit `.env` files, database passwords, JWT secrets, or admin passwords. Placeholder templates are provided in [.env.example](.env.example) and [frontend/learnora-frontend/.env.example](frontend/learnora-frontend/.env.example).
+
+### Frontend Variables (`frontend/learnora-frontend/.env`)
+
+| Variable | Purpose | Required | Local Default / Placeholder | Consumed In |
+| :--- | :--- | :---: | :--- | :--- |
+| `VITE_AUTH_API_BASE_URL` | Base URL for Auth Service | Optional (has default) | `http://localhost:8080` | `src/services/authApi.js` |
+| `VITE_COURSE_API_BASE_URL` | Base URL for Course Service | Optional (has default) | `http://localhost:8081` | `src/services/courseApi.js` |
+| `VITE_ENROLLMENT_API_BASE_URL` | Base URL for Enrollment Service | Optional (has default) | `http://localhost:8082` | `src/services/enrollmentApi.js` |
+
+### Backend Variables (`application.yml` & Runtime Environment)
+
+| Variable | Service(s) | Purpose | Required | Default / Placeholder |
+| :--- | :--- | :--- | :---: | :--- |
+| `AUTH_DB_URL` / `DB_URL` | Auth | JDBC URL for `learnora_auth_db` | Optional locally | `jdbc:mysql://127.0.0.1:3306/learnora_auth_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `COURSE_DB_URL` / `DB_URL` | Course | JDBC URL for `learnora_course_db` | Optional locally | `jdbc:mysql://127.0.0.1:3306/learnora_course_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `ENROLLMENT_DB_URL` / `DB_URL` | Enrollment | JDBC URL for `learnora_enrollment_db` | Optional locally | `jdbc:mysql://127.0.0.1:3306/learnora_enrollment_db?useSSL=false&allowPublicKeyRetrieval=true&serverTimezone=UTC` |
+| `AUTH_DB_USERNAME` / `COURSE_DB_USERNAME` / `ENROLLMENT_DB_USERNAME` (or `DB_USERNAME`) | Auth, Course, Enrollment | Database username | Yes | `YOUR_DB_USERNAME` |
+| `AUTH_DB_PASSWORD` / `COURSE_DB_PASSWORD` / `ENROLLMENT_DB_PASSWORD` (or `DB_PASSWORD`) | Auth, Course, Enrollment | Database password | Yes | `YOUR_DB_PASSWORD` |
+| `JWT_SECRET` | All 3 backend services | Shared HS256 signing/verification secret (≥ 32 UTF-8 bytes, identical across all 3 services) | Yes | `YOUR_JWT_SECRET_MIN_32_BYTES` |
+| `JWT_EXPIRATION_MS` | Auth | JWT lifetime in milliseconds | Optional | `86400000` (24 hours) |
+| `CORS_ALLOWED_ORIGINS` | All 3 backend services | Comma-separated allowed browser origins | Optional | `http://localhost:5173` |
+| `LEARNORA_ADMIN_EMAIL` | Auth | Optional initial `ADMIN` bootstrap email | Optional | `YOUR_ADMIN_EMAIL` |
+| `LEARNORA_ADMIN_PASSWORD` | Auth | Optional initial `ADMIN` bootstrap password (≥ 8 chars) | Optional | `YOUR_ADMIN_PASSWORD` |
+| `JPA_DDL_AUTO` | All 3 backend services | Hibernate DDL mode (`none` in cloud production) | Optional | `update` |
+| `SERVER_PORT` | All 3 backend services | HTTP listen port (mapped from `PORT` in Docker) | Optional | `8080` / `8081` / `8082` |
+| `COURSE_SERVICE_BASE_URL` (canonical; compatibility alias `COURSE_SERVICE_URL`) | Enrollment | Base URL used by `CourseServiceClient` (`${COURSE_SERVICE_BASE_URL:${COURSE_SERVICE_URL:http://localhost:8081}}`; `.env.example` uses the `COURSE_SERVICE_URL` alias) | Optional | `http://localhost:8081` |
+| `COURSE_SERVICE_CONNECT_TIMEOUT_MS` | Enrollment | `RestClient` connect timeout (ms) | Optional | `3000` (`15000` in Render) |
+| `COURSE_SERVICE_READ_TIMEOUT_MS` | Enrollment | `RestClient` read timeout (ms) | Optional | `5000` (`60000` in Render) |
+
+---
+
+## 11. Running the Application
+
+> **Startup Order:** Start **Course Service (`8081`)** before submitting enrollments via **Enrollment Service (`8082`)**, since `POST /api/enrollments` verifies courses synchronously via Course Service. Use `http://localhost:*` URLs for local runs and the deployed Render/Vercel URLs only for cloud environments.
+
+### Option A — Interactive PowerShell Launchers (Recommended on Windows)
+
+Open three separate PowerShell terminals at the repository root:
 
 ```powershell
 .\scripts\dev\start-auth-service.ps1
@@ -189,14 +267,20 @@ Open three separate PowerShell terminals at the repository root and run:
 .\scripts\dev\start-enrollment-service.ps1
 ```
 
-Each script prompts securely for that service's MySQL password and the shared `JWT_SECRET` (minimum 32 UTF-8 bytes, identical across all three services). `start-auth-service.ps1` also offers an optional prompt to bootstrap an initial `ADMIN` user.
+Each script prompts securely (`-AsSecureString`) for the service's MySQL password and the shared `JWT_SECRET`, and `start-auth-service.ps1` offers an optional prompt to bootstrap an initial `ADMIN` user.
 
-### 3. Start the Frontend
+### Option B — Direct Maven Wrapper Launch
+
+In each service directory (`backend\auth-service`, `backend\course-service`, `backend\enrollment-service`), export the required environment variables in your shell session (never commit credentials) and run:
+
+```powershell
+.\mvnw.cmd spring-boot:run
+```
+
+### Start the Frontend
 
 ```powershell
 cd frontend\learnora-frontend
-Copy-Item .env.example .env -ErrorAction Ignore
-npm install
 npm run dev
 ```
 
@@ -204,88 +288,52 @@ Open `http://localhost:5173`.
 
 ---
 
-## 9. Environment Configuration
-
-Copy [.env.example](.env.example) (backend reference) and `frontend/learnora-frontend/.env.example` (frontend) for local use. Never commit `.env` files or secrets.
-
-### Frontend (`frontend/learnora-frontend/.env`)
-- `VITE_AUTH_API_BASE_URL` (default `http://localhost:8080`)
-- `VITE_COURSE_API_BASE_URL` (default `http://localhost:8081`)
-- `VITE_ENROLLMENT_API_BASE_URL` (default `http://localhost:8082`)
-
-### Backend (`application.yml` Placeholders)
-- **Database:** `AUTH_DB_URL`, `COURSE_DB_URL`, `ENROLLMENT_DB_URL` (or `DB_URL`), `AUTH_DB_USERNAME` / `COURSE_DB_USERNAME` / `ENROLLMENT_DB_USERNAME` (or `DB_USERNAME`), `AUTH_DB_PASSWORD` / `COURSE_DB_PASSWORD` / `ENROLLMENT_DB_PASSWORD` (or `DB_PASSWORD`), `JPA_DDL_AUTO` (defaults to `update` locally; set to `none` in cloud production).
-- **Security & CORS:** `JWT_SECRET` (required, ≥ 32 UTF-8 bytes), `JWT_EXPIRATION_MS` (default `86400000`), `CORS_ALLOWED_ORIGINS` (default `http://localhost:5173`), optional `LEARNORA_ADMIN_EMAIL` and `LEARNORA_ADMIN_PASSWORD` (≥ 8 chars, Auth Service only).
-- **Server & Inter-Service:** `SERVER_PORT` (defaults `8080`/`8081`/`8082`; mapped from `PORT` in Docker), `COURSE_SERVICE_BASE_URL` (default `http://localhost:8081`), `COURSE_SERVICE_CONNECT_TIMEOUT_MS` (default `3000`), `COURSE_SERVICE_READ_TIMEOUT_MS` (default `5000`).
-
----
-
-## 10. Testing
+## 12. Testing
 
 ### Automated Test Suites (Verified Passing)
 
-| Suite | Command | Result |
+| Suite | Command | Scope | Result |
+| :--- | :--- | :--- | :--- |
+| **Auth Service** | `cd backend\auth-service; .\mvnw.cmd -B test` | Registration, login, JWT generation/validation, `/me`, Admin bootstrap, exception handling (H2 + MockMvc + Mockito) | **22/22 passed** (`0` failed/skipped) |
+| **Course Service** | `cd backend\course-service; .\mvnw.cmd -B test` | CRUD, search, validation, JWT & `ADMIN` role enforcement (H2 + MockMvc + Mockito) | **26/26 passed** (`0` failed/skipped) |
+| **Enrollment Service** | `cd backend\enrollment-service; .\mvnw.cmd -B test` | Enrollment creation, duplicate `409`, invalid course `404`, cross-student `403`, `CourseServiceClient` `503` (H2 + MockMvc + `MockRestServiceServer`) | **17/17 passed** (`0` failed/skipped) |
+| **Frontend Unit Tests** | `cd frontend\learnora-frontend; node --test src/utils/formatters.test.js` | Fee formatting (`INR`), date formatting, category emblem mapping | **3/3 passed** |
+| **Frontend Build** | `cd frontend\learnora-frontend; npm run build` | Production Vite bundle verification | **Passed** |
+
+### Manual Verification & Test Categories (Separate from Automated Suites)
+
+| Category | Result / Status | Verified Scope |
 | :--- | :--- | :--- |
-| **Auth Service** | `cd backend\auth-service && .\mvnw.cmd -B test` | **22/22 passed** (`0` failed/skipped) |
-| **Course Service** | `cd backend\course-service && .\mvnw.cmd -B test` | **26/26 passed** (`0` failed/skipped) |
-| **Enrollment Service** | `cd backend\enrollment-service && .\mvnw.cmd -B test` | **17/17 passed** (`0` failed/skipped) |
-| **Frontend Unit Tests** | `cd frontend\learnora-frontend && node --test src/utils/formatters.test.js` | **3/3 passed** |
-| **Frontend Build** | `cd frontend\learnora-frontend && npm run build` | **Passed** (`vite build`, 2,108 modules) |
+| **Automated backend tests** | **65/65 passed** | Auth (`22/22`), Course (`26/26`), Enrollment (`17/17`) |
+| **Automated frontend tests** | **3/3 passed** | `node --test src/utils/formatters.test.js` |
+| **Browser regression tests (local)** | **6/6 passed** | Student registration/login, catalog search/filtering, enrollment (`201`/`409`/`404`/`400`), Admin course CRUD (`201`/`200`/`200` + `404` after delete), role/unauthenticated route guards, and desktop/mobile (`390x844`) rendering with zero console errors |
+| **Manual production smoke tests** | **31 checks completed and reported passed** | Live manual testing via the Vercel production website (`https://learnora-wipro-capstone.vercel.app/`) and deployed Render services: student login & course browsing, student enrollment & My Enrollments persistence, Admin login & course CRUD, Student/Admin route protection, course search & empty search results, all 3 production health endpoints (`/api/auth/health`, `/api/courses/health`, `/api/enrollments/health`), course list / get-by-ID / invalid-ID API responses, and duplicate enrollment prevention (including a direct backend API test) |
+| **Automated browser E2E suite against production** | **Not executed** | No automated browser E2E suite (such as Playwright or Cypress) exists in the repository |
 
-- **Total automated tests:** **65/65 backend tests** (JUnit 5, Mockito, MockMvc, H2 in-memory MySQL mode, and `MockRestServiceServer` for Enrollment → Course HTTP tests) and **3/3 frontend unit tests**.
-- **Manual browser regression (separate from automated tests):** **6/6 verified** against running local services and MySQL 8.4 — Student registration/login, catalog search/filtering, enrollment (`201`/`409`/`404`/`400`), Admin course CRUD (`201`/`200`/`200` + `404` after delete), role/unauthenticated route guards, and desktop/mobile (`390x844`) rendering with zero console errors.
-- **Remaining live check:** Direct browser execution of an `ADMIN` user attempting `POST /api/enrollments` (expected `403 Forbidden`) was not run manually in the browser; that rule is covered by `EnrollmentIntegrationTest`.
+- **Additional Verification Note:** Direct browser execution of an `ADMIN` user attempting `POST /api/enrollments` (`403 Forbidden`) was not run manually in the browser; that rule is covered by `EnrollmentIntegrationTest`. See [docs/08_TEST_PLAN.md](docs/08_TEST_PLAN.md) and [docs/11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md).
 
 ---
 
-## 11. Deployment & Live URLs
+## 13. Security Notes & Known Limitations
 
-**Deployment status — 4 December 2026:** The production frontend and all three backend services have been deployed. The CORS allowlist on each Render service has been updated to the Vercel production origin.
-
-| Component | Platform | Production URL | Health endpoint |
-|---|---|---|---|
-| **Frontend** | Vercel Hobby | [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app) | `/` |
-| **Auth Service** | Render Free | [https://learnora-wipro-capstone-1.onrender.com](https://learnora-wipro-capstone-1.onrender.com) | [`/api/auth/health`](https://learnora-wipro-capstone-1.onrender.com/api/auth/health) |
-| **Course Service** | Render Free | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | [`/api/courses/health`](https://learnora-wipro-capstone.onrender.com/api/courses/health) |
-| **Enrollment Service** | Render Free | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | [`/api/enrollments/health`](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) |
-
-### Production frontend configuration
-
-Vercel Production and Preview use these public build-time variables:
-
-| Variable | Production value |
-|---|---|
-| `VITE_AUTH_API_BASE_URL` | `https://learnora-wipro-capstone-1.onrender.com` |
-| `VITE_COURSE_API_BASE_URL` | `https://learnora-wipro-capstone.onrender.com` |
-| `VITE_ENROLLMENT_API_BASE_URL` | `https://learnora-wipro-capstone-2.onrender.com` |
-
-All Render services use `CORS_ALLOWED_ORIGINS=https://learnora-wipro-capstone.vercel.app` (no trailing slash). Enrollment Service calls Course Service at `https://learnora-wipro-capstone.onrender.com` using `COURSE_SERVICE_BASE_URL`.
-
-### Cloud database
-
-TiDB Cloud Starter hosts the separate `learnora_auth_db`, `learnora_course_db`, and `learnora_enrollment_db` schemas. The Course Service cloud database contains the four verified catalog records copied from the local catalog. Auth Service startup logs confirmed creation of the configured initial ADMIN account. No database password, JWT secret, TiDB root credential, or administrator password is stored in this repository.
-
-### Deployment and verification notes
-
-- **Frontend:** Vercel Hobby; root directory `frontend/learnora-frontend`; Vite build `npm run build`; output `dist`.
-- **Backend:** Three independent Docker web services on Render Free. Each connects to its own TiDB schema over TLS.
-- **Free-tier behavior:** Render Free services can spin down after inactivity and may take around 45–60 seconds to cold-start. The 750 monthly instance-hours are shared across the workspace and all three services; do not use uptime pingers.
-- **Verification boundary:** Backend automated tests (65/65), frontend unit tests (3/3), local browser regression (6/6), and the local production build passed. These do not substitute for browser-based end-to-end testing against the public Vercel/Render deployment. That public-cloud smoke test remains pending.
-
-See [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) for deployment configuration and [docs/11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md) for service URLs, environment names, resource overrides, free-tier notes, and cloud verification status.
-
-## 12. Known Limitations
-
-- **Token Storage:** The frontend stores the JWT in `sessionStorage` (`learnora.authToken`), which isolates sessions per tab but remains accessible to same-origin scripts; switching to `HttpOnly` cookies would require backend cookie auth.
-- **Shared Symmetric Signing Key:** All three backend services validate tokens using the same HS256 `JWT_SECRET`; asymmetric (RS256/EdDSA) signing would better isolate verification from issuance.
-- **Stateless Logout:** Logging out clears `sessionStorage` on the client; there is no server-side token revocation list or refresh-token rotation.
-- **Render Free Tier Behavior:** Services spin down after 15 minutes of inactivity (~45–60s cold starts) and share 750 workspace instance-hours/month across all three services, so uptime pingers must not be used.
-- **Local Docker Verification:** `docker` is not installed on the development workstation, so the three `Dockerfile`s have been verified by inspection and local Java 23/Maven builds rather than a local `docker build` run.
+- **Password Hashing:** Auth Service hashes passwords using `BCryptPasswordEncoder` and never returns `passwordHash` in any DTO.
+- **Role Enforcement:** `POST /api/auth/register` unconditionally assigns `Role.STUDENT`; `CourseController` write endpoints require `ROLE_ADMIN`; `EnrollmentController` endpoints require `ROLE_STUDENT` and derive `studentId` exclusively from the validated JWT `userId` claim.
+- **Database Integrity:** `uk_users_email`, `chk_users_role`, `chk_courses_fee`, `uk_enrollments_student_course`, and `chk_enrollments_status` enforce constraints in storage alongside service-layer checks.
+- **CORS & Secrets:** Secrets are externalized via environment variables. All three services configure `allowCredentials(true)` with explicit `CORS_ALLOWED_ORIGINS` (never `*`).
+- **Known Limitations:**
+  - **Client Token Storage:** The frontend stores the JWT in `sessionStorage` (`learnora.authToken`), scoping sessions per tab; it remains accessible to same-origin scripts (an `HttpOnly` cookie backend flow would be required for full XSS isolation).
+  - **Shared HS256 Secret:** All three backend services validate tokens using the same symmetric `JWT_SECRET` rather than asymmetric RS256/JWKS keys.
+  - **Stateless Logout:** Logging out clears client `sessionStorage`; there is no server-side token revocation list or refresh-token rotation.
+  - **Local Docker Verification:** `docker` is not installed on the development workstation; the three `Dockerfile`s were verified by inspection, local Java 23 builds, and Render Docker deployment logs rather than a local `docker build` run.
 
 ---
 
-## Additional Documentation
+## 14. Documentation Navigation
 
-Detailed design and reference documents are in [docs/](docs/), including the [Cloud Deployment Record](docs/11_CLOUD_DEPLOYMENT_RECORD.md):
-- [01_PROJECT_OVERVIEW.md](docs/01_PROJECT_OVERVIEW.md) · [02_REQUIREMENTS.md](docs/02_REQUIREMENTS.md) · [03_TECH_STACK.md](docs/03_TECH_STACK.md) · [04_SYSTEM_ARCHITECTURE.md](docs/04_SYSTEM_ARCHITECTURE.md) · [05_DATABASE_DESIGN.md](docs/05_DATABASE_DESIGN.md)
-- [06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md) · [07_DEVELOPMENT_ROADMAP.md](docs/07_DEVELOPMENT_ROADMAP.md) · [08_TEST_PLAN.md](docs/08_TEST_PLAN.md) · [09_WIPRO_COMPLIANCE_MATRIX.md](docs/09_WIPRO_COMPLIANCE_MATRIX.md) · [10_DECISIONS_AND_ASSUMPTIONS.md](docs/10_DECISIONS_AND_ASSUMPTIONS.md) · [11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md)
+Start at the central documentation index: **[docs/README.md](docs/README.md)**
+
+- **Architecture & Requirements:** [docs/04_SYSTEM_ARCHITECTURE.md](docs/04_SYSTEM_ARCHITECTURE.md) · [docs/02_REQUIREMENTS.md](docs/02_REQUIREMENTS.md) · [docs/03_TECH_STACK.md](docs/03_TECH_STACK.md)
+- **Database & API Contracts:** [docs/05_DATABASE_DESIGN.md](docs/05_DATABASE_DESIGN.md) · [docs/06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md)
+- **Deployment & Cloud Record:** [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) · [docs/11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md)
+- **Testing & Capstone Tracking:** [docs/08_TEST_PLAN.md](docs/08_TEST_PLAN.md) · [docs/09_WIPRO_COMPLIANCE_MATRIX.md](docs/09_WIPRO_COMPLIANCE_MATRIX.md) · [docs/07_DEVELOPMENT_ROADMAP.md](docs/07_DEVELOPMENT_ROADMAP.md) · [docs/10_DECISIONS_AND_ASSUMPTIONS.md](docs/10_DECISIONS_AND_ASSUMPTIONS.md)
+- **Frontend & Screenshots:** [frontend/learnora-frontend/README.md](frontend/learnora-frontend/README.md) · [screenshots/README.md](screenshots/README.md)

@@ -1,7 +1,9 @@
 -- ============================================================
 -- Learnora MySQL Schema Initialization Script
--- Target Server: MySQL 8.4+ (127.0.0.1:3306)
--- Note: Cross-service foreign keys are intentionally omitted.
+-- Execution Order: Step 1 of 5 (run before 02_seed_sample_courses.sql)
+-- Target Server: MySQL 8.4+ (local 127.0.0.1:3306) & TiDB Cloud Starter (TLS port 4000)
+-- Note: Cross-service foreign keys are intentionally omitted to preserve
+--       independent microservice database ownership.
 -- ============================================================
 
 -- 1. Auth Service Database

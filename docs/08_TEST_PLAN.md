@@ -1,7 +1,12 @@
 # 08 — Test Plan
 
-> **Execution Status:** `COMPLETED` — Automated suites: **Backend `65/65` (`Auth 22/22`, `Course 26/26`, `Enrollment 17/17`)** and **Frontend Unit `3/3`** passed. Live browser regression (separate from automated tests): **`6/6` passed** (Student auth, catalog/search, enrollment & My Enrollments, Admin CRUD `201`/`200`/`404`, route guards, and desktop/`390x844` mobile layout with `0` console errors). The `ADMIN` `POST /api/enrollments` (`403`) rule is covered by `EnrollmentIntegrationTest`; it was not separately executed manually in the browser. **The public cloud deployment is live, but the public Vercel-to-Render end-to-end smoke test has not yet been recorded.**
-> **Cross-References:** [02_REQUIREMENTS.md](02_REQUIREMENTS.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
+> **Execution Status:** `COMPLETED`
+> - **Automated backend tests:** **65/65 passed** (`Auth 22/22`, `Course 26/26`, `Enrollment 17/17`).
+> - **Automated frontend tests:** **3/3 passed** (`node --test src/utils/formatters.test.js`).
+> - **Browser regression tests (local):** **6/6 passed** (Student auth, catalog/search, enrollment & My Enrollments, Admin CRUD `201`/`200`/`404`, route guards, and desktop/`390x844` mobile layout with `0` console errors).
+> - **Manual production smoke tests:** **31 checks completed and reported passed** across the Vercel production website and deployed Render microservices (see Section 6).
+> - **Automated browser E2E suite against production:** **Not executed** (no automated browser E2E test suite such as Playwright/Cypress exists in the repository).
+> **Cross-References:** [02_REQUIREMENTS.md](02_REQUIREMENTS.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md), [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md)
 
 ---
 
@@ -45,8 +50,8 @@ Learnora's verification plan aligns with Wipro capstone testing requirements (10
 | **TC-CRS-04** | Admin creates a new course | Valid `ADMIN` JWT available | Send `POST /api/courses` with `Authorization: Bearer <ADMIN_JWT>` and valid course DTO | Returns `201 Created` with persisted course object and generated `id` | Verified in `CourseControllerTest`, `CourseServiceApplicationTests`, & `CourseSecurityIntegrationTest` (H2) and live Admin UI CRUD (`201 Created` on `:8081`) | `PASSED` |
 | **TC-CRS-05** | Admin updates an existing course | Course `id = 101` exists; valid `ADMIN` JWT | Send `PUT /api/courses/101` with updated `title`, `fee`, and `ADMIN` JWT | Returns `200 OK` with updated course fields persisted in DB | Verified in `CourseControllerTest` & `CourseSecurityIntegrationTest` (H2) and live Admin UI CRUD (`200 OK` on `:8081`) | `PASSED` |
 | **TC-CRS-06** | Admin deletes an existing course | Course `id = 101` exists; valid `ADMIN` JWT | Send `DELETE /api/courses/101` with `ADMIN` JWT | Returns `200 OK` confirmation; subsequent `GET /api/courses/101` returns `404 Not Found` | Verified in `CourseControllerTest` & `CourseSecurityIntegrationTest` (H2) and live Admin UI CRUD (`200 OK` + post-delete `404` on `:8081`) | `PASSED` |
-| **TC-CRS-07** | Search courses by course name | Courses `"Spring Boot Microservices"` and `"React Basics"` exist | Send `GET /api/courses/search?title=spring` | Returns `200 OK` containing only courses whose title matches `"spring"` (case-insensitive) | Verified in `CourseServiceApplicationTests` / `CourseSecurityIntegrationTest` (H2) & live `:8081` (`?title=react`) | `PASSED` |
-| **TC-CRS-08** | Search/filter courses by category | Courses in `"Backend"` and `"Frontend"` exist | Send `GET /api/courses/search?category=Backend` | Returns `200 OK` containing only courses in `"Backend"` category | Verified in `CourseControllerTest` / `CourseSecurityIntegrationTest` (H2) & live `:8081` (`?category=Cybersecurity`) | `PASSED` |
+| **TC-CRS-07** | Search courses by course name | Seeded/test courses exist in DB | Send `GET /api/courses/search?title=spring` (or `?title=react`) | Returns `200 OK` containing only courses whose title matches query (case-insensitive) | Verified in `CourseServiceApplicationTests` / `CourseSecurityIntegrationTest` (H2) & live `:8081` (`?title=react`) | `PASSED` |
+| **TC-CRS-08** | Search/filter courses by category | Seeded/test categories exist in DB | Send `GET /api/courses/search?category=Cybersecurity` (or test category) | Returns `200 OK` containing only courses in matching category (case-insensitive) | Verified in `CourseControllerTest` / `CourseSecurityIntegrationTest` (H2) & live `:8081` (`?category=Cybersecurity`) | `PASSED` |
 | **TC-CRS-09** | Prevent unauthorized `STUDENT` from modifying courses | Valid `STUDENT` JWT available | Send `POST /api/courses`, `PUT /api/courses/101`, and `DELETE /api/courses/101` with `STUDENT` JWT | All three requests return `403 Forbidden` and database remains unchanged | Verified in `CourseSecurityIntegrationTest` (`403 Forbidden` on `POST`/`PUT`/`DELETE`, plus `401` on missing/expired/invalid JWT, H2) | `PASSED (H2)` |
 | **TC-CRS-10** | Course creation validation failure | Valid `ADMIN` JWT available | Send `POST /api/courses` with blank `title` and negative `fee` (`-100`) | Returns `400 Bad Request` with `fieldErrors` for `title` and `fee` | Verified in `CourseControllerTest` with signed `ADMIN` JWT (`400 Bad Request`, H2) | `PASSED (H2)` |
 
@@ -80,19 +85,31 @@ Learnora's verification plan aligns with Wipro capstone testing requirements (10
 | **TC-FE-08** | Student route protection | Unauthenticated user or logged in as `ADMIN` | Navigate directly to `/dashboard` or `/my-enrollments` | `ProtectedRoute` blocks access and redirects appropriately (`/login` or `/admin`) | Unauthenticated `/dashboard` -> `/login` verified live; `ADMIN`-to-`/admin` guard implemented in `ProtectedRoute` and verified across Admin session flows | `PASSED (Live)` |
 
 
-## 6. Public Cloud Deployment Smoke Checklist
+## 6. Production Smoke & Verification Summary
 
-**Deployment state (4 December 2026):** The production Vercel frontend and all three Render services have been deployed. The following checks remain pending until executed against the public deployment. The local 6/6 browser regression above must not be reported as a cloud E2E pass.
+### 6.1 Test Category Overview
 
-| Check | Target | Expected / evidence | Status |
-|---|---|---|---|
-| Frontend loads | [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app) | Home/catalog renders without a Vercel asset error | `DEPLOYED — VERIFY` |
-| Auth health | [https://learnora-wipro-capstone-1.onrender.com/api/auth/health](https://learnora-wipro-capstone-1.onrender.com/api/auth/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
-| Course health | [https://learnora-wipro-capstone.onrender.com/api/courses/health](https://learnora-wipro-capstone.onrender.com/api/courses/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
-| Enrollment health | [https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
-| Browser CORS + API calls | Vercel origin to all three Render APIs | No CORS errors; Network responses from Auth/Course/Enrollment | `PENDING` |
-| Student flow | Live frontend | Register, login, browse/search, enroll, duplicate attempt, My Enrollments, logout | `PENDING` |
-| Admin flow | Live frontend | Admin login, create/update/delete course, verify role protections | `PENDING` |
-| Mobile + direct route refresh | Live frontend at mobile viewport | No horizontal overflow; protected routes refresh/redirect correctly | `PENDING` |
+| Test Category | Result / Status | Scope & Execution Mode |
+| :--- | :--- | :--- |
+| **Automated backend tests** | **65/65 passed** | JUnit 5, Mockito, MockMvc, H2, and `MockRestServiceServer` (`Auth 22/22`, `Course 26/26`, `Enrollment 17/17`) |
+| **Automated frontend tests** | **3/3 passed** | `node --test src/utils/formatters.test.js` |
+| **Browser regression tests (local)** | **6/6 passed** | Manual integrated local browser regression against localhost services and MySQL 8.4 |
+| **Manual production smoke tests** | **31 checks completed and reported passed** | Manual live testing via the Vercel production website (`https://learnora-wipro-capstone.vercel.app/`) and deployed Render microservices |
+| **Automated browser E2E suite against production** | **Not executed** | No automated browser E2E suite exists in this repository |
+
+### 6.2 Manually Verified Production Workflows (31 Checks Reported Passed)
+
+Manual live verification across the deployed Vercel frontend and three Render microservices covered:
+
+| Target / Workflow | Verified Scope | Status |
+| :--- | :--- | :--- |
+| **Production service health endpoints** | Auth (`/api/auth/health`), Course (`/api/courses/health`), and Enrollment (`/api/enrollments/health`) on Render | `PASSED (Manual)` |
+| **Course API responses** | Course list (`GET /api/courses`), get-by-ID (`GET /api/courses/{id}`), and invalid-ID (`404`) responses | `PASSED (Manual)` |
+| **Course search & empty results** | Keyword search, category filtering, and empty search results state on the Vercel frontend | `PASSED (Manual)` |
+| **Student login & course browsing** | Live student authentication and catalog browsing on the Vercel production website | `PASSED (Manual)` |
+| **Student enrollment & My Enrollments** | Enrollment creation and persistence across reloads on `/my-enrollments` | `PASSED (Manual)` |
+| **Duplicate enrollment prevention** | UI already-enrolled guard plus a direct backend API duplicate enrollment test (`409 Conflict`) | `PASSED (Manual)` |
+| **Admin login & course CRUD** | Admin sign-in and course create, read, update, and delete workflows on the Vercel production website | `PASSED (Manual)` |
+| **Student & Admin route protection** | Role-based route guards blocking unauthenticated and mismatched-role navigation | `PASSED (Manual)` |
 
 No real password, JWT, or database credential belongs in screenshots, browser logs, or submission reports.

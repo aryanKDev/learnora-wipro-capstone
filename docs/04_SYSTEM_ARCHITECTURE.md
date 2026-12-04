@@ -51,7 +51,7 @@ flowchart TB
 
 | Logical Component | Project Module Name | Technology | Port | Owned MySQL Database |
 | :--- | :--- | :--- | :---: | :--- |
-| **Frontend SPA** | `learnora-frontend` | React + Vite + Axios + Tailwind | `5173` | None (Browser state / `localStorage`) |
+| **Frontend SPA** | `learnora-frontend` | React + Vite + Axios + Tailwind | `5173` | None (`sessionStorage` JWT; `localStorage` motion prefs) |
 | **User/Auth Service** | `auth-service` | Spring Boot + Security + JPA | `8080` | `learnora_auth_db` |
 | **Course Service** | `course-service` | Spring Boot + Security + JPA | `8081` | `learnora_course_db` |
 | **Enrollment Service** | `enrollment-service` | Spring Boot + Security + JPA + `RestClient` | `8082` | `learnora_enrollment_db` |
@@ -66,7 +66,7 @@ flowchart TB
 | Course Service | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | `/api/courses/health` |
 | Enrollment Service | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | `/api/enrollments/health` |
 
-The three backend services are independent Render Free Docker web services. The SPA is hosted on Vercel Hobby; the backend services connect over TLS to their own TiDB Cloud Starter schemas. These production URLs are separate from localhost development ports. The routes shown are the configured health-check paths; confirm live HTTP responses during the cloud smoke test.
+The three backend services are independent Render Free Docker web services. The SPA is hosted on Vercel Hobby; the backend services connect over TLS to their own TiDB Cloud Starter schemas. These production URLs are separate from localhost development ports. All three health routes were checked and reported passing during the 31-check manual production smoke verification.
 
 ---
 
@@ -79,14 +79,14 @@ The three backend services are independent Render Free Docker web services. The 
   - HS256 JWT generation containing user identity (`userId`, `email`, `fullName`) and `role` (`STUDENT` or `ADMIN`).
   - Authenticated identity lookup (`GET /api/auth/me`).
   - Controlled initial `ADMIN` account creation during local bootstrap (disabled/guarded against public access).
-- **Internal Layering:** `AuthController` -> `AuthService` -> `UserRepository` (`JpaRepository<User, Long>`) + `JwtTokenProvider` + `SecurityConfig`.
+- **Internal Layering:** `AuthController` -> `AuthService` (`AuthServiceImpl`) -> `UserRepository` (`JpaRepository<User, Long>`) + `JwtService` + `JwtAuthenticationFilter` + `AdminBootstrapInitializer` + `SecurityConfig` + `GlobalExceptionHandler`.
 
 ### 4.2 Course Service (Port `8081`) — *Mandatory Service #1*
 - **Primary Responsibilities:**
   - Public catalog listing (`GET /api/courses`), single-course retrieval (`GET /api/courses/{id}`), and name/category search (`GET /api/courses/search`).
   - Admin-only course lifecycle mutations: create (`POST /api/courses`), update (`PUT /api/courses/{id}`), delete (`DELETE /api/courses/{id}`).
   - Serving `GET /api/courses/{id}` to **Enrollment Service** for synchronous course existence verification.
-- **Internal Layering:** `CourseController` -> `CourseService` -> `CourseRepository` (`JpaRepository<Course, Long>`) + `JwtAuthenticationFilter` + `GlobalExceptionHandler`.
+- **Internal Layering:** `CourseController` -> `CourseService` (`CourseServiceImpl`) -> `CourseRepository` (`JpaRepository<Course, Long>`) + `JwtValidationService` + `JwtAuthenticationFilter` + `SecurityConfig` + `GlobalExceptionHandler`.
 
 ### 4.3 Enrollment Service (Port `8082`) — *Mandatory Service #2*
 - **Primary Responsibilities:**
@@ -94,7 +94,7 @@ The three backend services are independent Render Free Docker web services. The 
   - Calling **Course Service** (`GET /api/courses/{courseId}`) via `RestClient` to verify the course exists before creating any enrollment.
   - Preventing duplicate enrollment via repository check (`existsByStudentIdAndCourseId`) backed by a database unique constraint.
   - Returning a student's enrollments (`GET /api/enrollments/my` and `GET /api/enrollments/student/{studentId}`) while deriving `studentId` from the authenticated JWT and rejecting cross-student queries with `403 Forbidden`.
-- **Internal Layering:** `EnrollmentController` -> `EnrollmentService` -> `EnrollmentRepository` + `CourseServiceClient` (`RestClient`) + `JwtAuthenticationFilter` + `GlobalExceptionHandler`.
+- **Internal Layering:** `EnrollmentController` -> `EnrollmentService` (`EnrollmentServiceImpl`) -> `EnrollmentRepository` + `CourseServiceClient` (`RestClientConfig`) + `JwtValidationService` + `JwtAuthenticationFilter` + `SecurityConfig` + `GlobalExceptionHandler`.
 
 ---
 
@@ -110,8 +110,8 @@ The three backend services are independent Render Free Docker web services. The 
 
 | Failure Scenario | Origin | Handling in Calling Service | HTTP Response to Frontend |
 | :--- | :--- | :--- | :--- |
-| Course ID does not exist | Course Service (`404`) | `CourseClient` catches `HttpClientErrorException.NotFound` and throws `ResourceNotFoundException` | `404 Not Found` (`"Course not found with id: ..."`) |
-| Course Service is down or times out | Network / Timeout | `CourseClient` catches `ResourceAccessException` / `RestClientException` and throws `ServiceUnavailableException` | `503 Service Unavailable` (`"Course service is temporarily unavailable."`) |
+| Course ID does not exist | Course Service (`404`) | `CourseServiceClient` catches `HttpClientErrorException.NotFound` and throws `CourseNotFoundException` | `404 Not Found` (`"Course not found with id: ..."`) |
+| Course Service is down or times out | Network / Timeout | `CourseServiceClient` catches `RestClientException` (or invalid empty body) and throws `CourseServiceUnavailableException` | `503 Service Unavailable` (`"Course service is temporarily unavailable."`) |
 | Duplicate enrollment attempted | Enrollment Service / DB | Service check throws `DuplicateEnrollmentException` (and catches `DataIntegrityViolationException` as safety net) | `409 Conflict` (`"Student is already enrolled in this course."`) |
 | Invalid or expired JWT | Course or Enrollment Filter | `JwtAuthenticationFilter` rejects token; `AuthenticationEntryPoint` writes JSON | `401 Unauthorized` |
 | Role mismatch (`STUDENT` hitting Admin endpoint, or student viewing another student's ID) | Security / Service Check | `AccessDeniedHandler` or `AccessDeniedException` | `403 Forbidden` |
@@ -135,7 +135,7 @@ The three backend services are independent Render Free Docker web services. The 
   - `fullName`: User's display name
   - `role`: `"STUDENT"` or `"ADMIN"`
   - `iat`: Issued-at epoch timestamp
-  - `exp`: Expiration epoch timestamp (configurable via `${JWT_EXPIRATION_MS}`, planned default 24 hours for local demo)
+  - `exp`: Expiration epoch timestamp (configured via `${JWT_EXPIRATION_MS}`, default `86400000` ms / 24 hours)
 
 ### 6.3 Token Validation & Stateless Filters
 - **Auth Service** both generates and validates tokens.
@@ -149,16 +149,20 @@ The three backend services are independent Render Free Docker web services. The 
 
 | Endpoint | Public | `STUDENT` | `ADMIN` | Ownership / Extra Rule |
 | :--- | :---: | :---: | :---: | :--- |
+| `GET /api/auth/health` | Yes | Yes | Yes | Public Auth Service health check |
 | `POST /api/auth/register` | Yes | Yes | Yes | Always creates `STUDENT` role only |
 | `POST /api/auth/login` | Yes | Yes | Yes | Issues JWT for `STUDENT` or `ADMIN` |
 | `GET /api/auth/me` | No | Yes | Yes | Returns identity of caller's JWT |
+| `GET /api/courses/health` | Yes | Yes | Yes | Public Course Service health check |
 | `GET /api/courses` | Yes | Yes | Yes | Public catalog read |
 | `GET /api/courses/{id}` | Yes | Yes | Yes | Public detail read & Enrollment Service check |
 | `GET /api/courses/search` | Yes | Yes | Yes | Public search/filter |
 | `POST /api/courses` | No | No (`403`) | Yes | Admin catalog creation |
 | `PUT /api/courses/{id}` | No | No (`403`) | Yes | Admin catalog update |
 | `DELETE /api/courses/{id}` | No | No (`403`) | Yes | Admin catalog deletion |
-| `POST /api/enrollments` | No | Yes | No (`403`) | `studentId` derived from JWT; mismatched `studentId` rejected (`403`) |
+| `GET /api/enrollments/health` | Yes | Yes | Yes | Public Enrollment Service health check |
+| `POST /api/enrollments` | No | Yes | No (`403`) | `studentId` derived strictly from JWT `userId`; extra `studentId` in JSON body is ignored |
+| `GET /api/enrollments/my` | No | Yes | No (`403`) | Returns enrollments for authenticated JWT `userId` |
 | `GET /api/enrollments/student/{studentId}` | No | Yes | No (`403`) | Path `studentId` must match JWT `userId` (`403` otherwise) |
 
 ### 6.5 Controlled Initial Administrator Provisioning

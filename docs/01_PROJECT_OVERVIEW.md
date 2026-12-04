@@ -1,6 +1,6 @@
 # 01 — Project Overview
 
-> **Historical Snapshot (Phase 1 Blueprint):** Originally authored at project kickoff. This document preserves the original project scope and evaluation rationale; for the current production URLs, deployment architecture, and outstanding public-cloud checks, see [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
+> **Historical Snapshot (Phase 1 Blueprint):** Originally authored at project kickoff. This document preserves the original project scope and evaluation rationale; for the current production URLs, deployment architecture, and production verification status, see [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
 
 ## 1. Project Identity
 

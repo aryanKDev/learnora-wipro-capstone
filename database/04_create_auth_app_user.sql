@@ -18,7 +18,10 @@
 --      Inspect existing grants via:
 --        SHOW GRANTS FOR 'learnora_auth_app'@'127.0.0.1';
 --   3. This script never alters root, never drops users/databases, and
---      never grants global (*.*) privileges.
+--      never grants global (*.*) privileges or DROP permissions.
+--   4. Local MySQL only — do NOT run unchanged against TiDB Cloud Starter
+--      (TiDB requires '<cluster_prefix>.<user>'@'%' and does not support
+--      IDENTIFIED BY RANDOM PASSWORD; see DEPLOYMENT_FREE.md).
 -- ============================================================
 
 CREATE USER 'learnora_auth_app'@'127.0.0.1'

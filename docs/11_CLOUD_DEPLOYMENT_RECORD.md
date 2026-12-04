@@ -1,7 +1,8 @@
 # 11 — Cloud Deployment Record
 
-> **Last updated:** 4 December 2026  
-> **Deployment state:** Frontend and all three backend services deployed. The cloud database is provisioned. A full browser-based public-cloud end-to-end test remains pending.
+> **Last updated:** 5 December 2026
+>
+> **Deployment state:** Frontend and all three backend services are deployed, the TiDB Cloud Starter database is provisioned with dedicated scoped SQL users, and **31 manual production smoke checks** have been completed and reported passed across the Vercel website and Render microservices. No automated browser E2E suite exists or was executed against production.
 
 ## 1. Live Application & Source
 
@@ -19,7 +20,7 @@
 | **Course Service** | Render Free | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | [`/api/courses/health`](https://learnora-wipro-capstone.onrender.com/api/courses/health) |
 | **Enrollment Service** | Render Free | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | [`/api/enrollments/health`](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) |
 
-The paths above are the configured Render health-check routes. Confirm actual HTTP responses during the public smoke test; a deployment event alone does not establish that every browser-to-service request works.
+The paths above are the configured Render health-check routes. All three production health endpoints were checked and reported passing during the 31-check manual production smoke verification.
 
 ## 3. Hosting Architecture
 
@@ -61,17 +62,17 @@ The deployed JVM memory override shared by the three services is:
 -XX:+UseContainerSupport -XX:MaxRAMPercentage=40.0 -XX:InitialRAMPercentage=10.0 -XX:MaxMetaspaceSize=96m -XX:ReservedCodeCacheSize=32m -XX:MaxDirectMemorySize=32m -Xss256k -XX:+UseSerialGC -XX:ActiveProcessorCount=1 -Djava.security.egd=file:/dev/urandom
 ```
 
-Enrollment Service calls Course Service using `COURSE_SERVICE_BASE_URL=https://learnora-wipro-capstone.onrender.com`, with a `15000` ms connect timeout and a `60000` ms read timeout for free-tier cold starts.
+Enrollment Service calls Course Service using the canonical variable `COURSE_SERVICE_BASE_URL=https://learnora-wipro-capstone.onrender.com` (`COURSE_SERVICE_URL`, shown in `.env.example`, is a supported compatibility alias in `application.yml`), with a `15000` ms connect timeout and a `60000` ms read timeout for free-tier cold starts.
 
 ## 6. Cloud Database State
 
-The TiDB Cloud Starter instance contains three schemas, each owned by a separate restricted application user:
+The TiDB Cloud Starter instance is already provisioned with three schemas, each owned by a separate restricted TiDB SQL user created for production:
 
 - `learnora_auth_db` — Auth Service users.
-- `learnora_course_db` — Course Service catalog; four records were copied from the verified local catalog.
+- `learnora_course_db` — Course Service catalog; four records match the verified starter catalog.
 - `learnora_enrollment_db` — Enrollment Service records.
 
-The schema tables and constraints were provisioned before deployment. All services run with `JPA_DDL_AUTO=none` to avoid production DDL changes. Database passwords, TiDB root credential, JWT signing key, and initial administrator password are intentionally excluded from Git and this document.
+The schema tables, constraints, and scoped TiDB Cloud users (`<cluster_prefix>.learnora_*_app`) are already provisioned in production. **Do not run the local MySQL user-creation scripts (`database/03_create_course_app_user.sql`, `database/04_create_auth_app_user.sql`, `database/05_create_enrollment_app_user.sql`) against TiDB Cloud Starter**—those scripts are strictly for local MySQL (`@'127.0.0.1'`) setup. All deployed services run with `JPA_DDL_AUTO=none` to avoid production DDL changes. Database passwords, TiDB root credential, JWT signing key, and initial administrator password are intentionally excluded from Git and this document.
 
 ## 7. Free-Tier Operational Limits
 
@@ -83,19 +84,16 @@ The schema tables and constraints were provisioned before deployment. All servic
 
 ## 8. Verification Status
 
-| Verification item | Current evidence | Status |
+| Verification Item | Evidence / Scope | Status |
 |---|---|---|
-| Backend automated tests | Auth 22/22, Course 26/26, Enrollment 17/17 | **Passed** |
-| Frontend unit tests | 3/3 | **Passed** |
-| Local browser regression | 6/6, including student flow, Admin CRUD, route guards, and mobile viewport | **Passed locally** |
-| Frontend production build | Vite build completed successfully | **Passed** |
-| Render deployment | Three services started successfully; DB connections established in deployment logs | **Deployed** |
-| Vercel deployment | Production URL issued and opened by project owner | **Deployed** |
-| Public health routes | Configured on all three Render services | **Verify responses** |
-| Vercel-origin CORS | Updated on all three Render services | **Configured; browser verification pending** |
-| Public student and Admin E2E | Registration/login/catalog/enrollment/Admin CRUD through Vercel origin | **Pending** |
+| **Automated backend tests** | Auth `22/22`, Course `26/26`, Enrollment `17/17` (`65/65` total via `mvnw test`) | **65/65 Passed** |
+| **Automated frontend tests** | `node --test src/utils/formatters.test.js` | **3/3 Passed** |
+| **Browser regression tests (local)** | Local integrated verification covering student flow, Admin CRUD, route guards, and desktop/mobile (`390x844`) layout | **6/6 Passed** |
+| **Frontend production build** | `npm run build` (`vite build`) | **Passed** |
+| **Manual production smoke tests** | Live manual testing via Vercel (`https://learnora-wipro-capstone.vercel.app/`) and Render microservices: student login & browsing, student enrollment & My Enrollments persistence, Admin login & course CRUD, Student/Admin route protection, course search & empty search results, all 3 health endpoints, course list / get-by-ID / invalid-ID API responses, and duplicate enrollment prevention (including a direct backend API test) | **31 Checks Completed & Reported Passed** |
+| **Automated browser E2E suite against production** | No automated browser E2E suite (e.g., Playwright/Cypress) exists in this repository | **Not Executed** |
 
-Do not present the local 6/6 browser regression as a public-cloud E2E pass. The next verification should capture browser Network and Console evidence from the Vercel URL.
+Manual production smoke verification (31 checks) and local browser regression (6/6) are distinct from automated test suites. Do not claim an automated production E2E suite was run.
 
 ## 9. Security & Sharing Checklist
 

@@ -1,6 +1,6 @@
 # 02 — Requirements Specification & Frontend Information Architecture
 
-> **Status:** Historical Phase 1 requirements baseline. The requirements are implemented in the local application; production service URLs and the still-pending public-cloud E2E checks are maintained in [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
+> **Status:** Historical Phase 1 requirements baseline. The requirements are implemented in the application; production service URLs and verification status (including 31 completed manual production smoke checks; no automated production E2E suite executed) are maintained in [11_CLOUD_DEPLOYMENT_RECORD.md](11_CLOUD_DEPLOYMENT_RECORD.md). Live app: [Learnora](https://learnora-wipro-capstone.vercel.app).
 > **Cross-References:** [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md), [09_WIPRO_COMPLIANCE_MATRIX.md](09_WIPRO_COMPLIANCE_MATRIX.md)
 
 ---
@@ -66,7 +66,7 @@ Requirements are tagged by origin:
 | :--- | :--- | :--- |
 | **NFR-01** | **Modularity** | Backend must consist of at least two independent Spring Boot microservices (three implemented: Auth, Course, Enrollment), each with its own Maven project, port, and MySQL database. |
 | **NFR-02** | **Data Isolation** | No microservice may access another service's database schema or tables directly. Cross-service verification uses REST calls only. |
-| **NFR-03** | **Validation & Error Clarity** | All REST endpoints must validate DTO inputs using Jakarta Bean Validation and return a uniform JSON error structure (`timestamp`, `status`, `error`, `message`, `path`, `fieldErrors`). |
+| **NFR-03** | **Validation & Error Clarity** | All REST endpoints must validate DTO inputs using Jakarta Bean Validation and return a uniform JSON error structure (`timestamp`, `status`, `error`, `message`, `path`, and `fieldErrors` when non-empty). |
 | **NFR-04** | **Usability & Responsiveness** | Frontend must render cleanly across desktop (`>= 1024px`), tablet (`768px–1023px`), and mobile (`< 768px`) viewports using responsive CSS/Tailwind grids and accessible form controls. |
 | **NFR-05** | **Configurability** | Secrets (`JWT_SECRET`), DB credentials, service ports, and CORS origins must be externalized via environment variables / `application.yml` placeholders and never committed as real secrets. |
 | **NFR-06** | **Maintainability** | Code must follow layered architecture (`Controller -> Service -> Repository -> Entity/DTO`) on the backend and modular components/services/hooks on the frontend. |
@@ -74,63 +74,61 @@ Requirements are tagged by origin:
 
 ---
 
-## 4. Frontend Information Architecture
+## 4. Frontend Information Architecture (Implemented)
 
 ### 4.1 Route Map & Access Control
 
+The actual React Router configuration in `frontend/learnora-frontend/src/App.jsx` implements the following routes:
+
 | Route | Page / View | Access Level | Role Redirect Behavior |
 | :--- | :--- | :--- | :--- |
-| `/` | Course Catalog / Home (`CourseListPage`) | Public | Accessible to all; displays hero/search/catalog |
-| `/courses` | Course Listing (`CourseListPage`) | Public | Alias/canonical catalog listing with search & category filter |
-| `/courses/:id` | Course Details (`CourseDetailPage`) | Public | Shows full details; "Enroll Now" prompts login if unauthenticated or disables if already enrolled |
-| `/login` | Student / General Login (`LoginPage`) | Public (Guest-only preferred) | Redirects authenticated `STUDENT` to `/student/dashboard` and `ADMIN` to `/admin/dashboard` |
-| `/register` | Student Registration (`RegisterPage`) | Public (Guest-only preferred) | Creates `STUDENT` account; redirects to `/login` or logs in on success |
-| `/admin/login` | Admin Login (`AdminLoginPage`) | Public (Guest-only preferred) | Dedicated admin entry route (shares/wraps login logic with admin guidance; verifies `ADMIN` role) |
-| `/student/dashboard` | Student Dashboard (`StudentDashboardPage`) | Protected (`STUDENT`) | Unauthenticated -> `/login`; `ADMIN` -> `/admin/dashboard` |
-| `/my-enrollments` | My Enrollments (`MyEnrollmentsPage`) | Protected (`STUDENT`) | Unauthenticated -> `/login`; `ADMIN` -> `/admin/dashboard` |
-| `/profile` | Account Profile (`ProfilePage`) | Protected (`STUDENT`, `ADMIN`) | Displays current user info from `GET /api/auth/me` |
-| `/admin/dashboard` | Admin Dashboard (`AdminDashboardPage`) | Protected (`ADMIN`) | Unauthenticated -> `/admin/login`; `STUDENT` -> `/student/dashboard` |
-| `/admin/courses` | Admin Course Management (`AdminCoursesPage`) | Protected (`ADMIN`) | Lists all courses with Add / Edit / Delete controls |
-| `/admin/courses/new` | Add Course Form (`CourseFormPage`) | Protected (`ADMIN`) | Creates new course via `POST /api/courses` |
-| `/admin/courses/:id/edit` | Edit Course Form (`CourseFormPage`) | Protected (`ADMIN`) | Loads course by ID and updates via `PUT /api/courses/{id}` |
-| `*` | Not Found (`NotFoundPage`) | Public | Helpful 404 page with navigation back to `/courses` |
+| `/` | Course Catalog / Home (`HomePage`) | Public | Accessible to all; displays hero, search/category filters, and course catalog |
+| `/courses` | Course Listing (`HomePage`) | Public | Alias route rendering the same `HomePage` catalog |
+| `/courses/:id` | Course Details (`CourseDetailPage`) | Public | Shows full details; prompts sign-in if unauthenticated, shows enrollment modal for `STUDENT`, or links to edit for `ADMIN` |
+| `/login` | Student / Admin Login (`LoginPage`) | Public (Guest-only redirect) | Authenticates both `STUDENT` and `ADMIN`; redirects authenticated `STUDENT` to `/dashboard` (or prior route) and `ADMIN` to `/admin` |
+| `/register` | Student Registration (`RegisterPage`) | Public (Guest-only redirect) | Creates `STUDENT` account via `POST /api/auth/register` and redirects to `/login` with success state |
+| `/dashboard` | Student Dashboard (`StudentDashboardPage`) | Protected (`STUDENT`) | Unauthenticated -> `/login`; `ADMIN` -> `/admin` |
+| `/my-enrollments` | My Enrollments (`MyEnrollmentsPage`) | Protected (`STUDENT`) | Unauthenticated -> `/login`; `ADMIN` -> `/admin` |
+| `/admin` | Admin Dashboard (`AdminDashboardPage`) | Protected (`ADMIN`) | Unauthenticated -> `/login`; `STUDENT` -> `/dashboard` |
+| `/admin/courses` | Admin Course Management (`AdminCoursesPage`) | Protected (`ADMIN`) | Lists all courses with search filter and View / Edit / Delete actions |
+| `/admin/courses/new` | Add Course Form (`AdminCourseFormPage`) | Protected (`ADMIN`) | Creates new course via `POST /api/courses` |
+| `/admin/courses/:id/edit` | Edit Course Form (`AdminCourseFormPage`) | Protected (`ADMIN`) | Loads course by ID and updates via `PUT /api/courses/{id}` |
+| `*` | Not Found (`NotFoundPage`) | Public | Fallback 404 page with navigation back to `/` and `/courses` |
+
+> **Note:** Earlier Phase 1 blueprint placeholders (`/admin/login`, `/student/dashboard`, `/admin/dashboard`, `/profile`) were simplified during implementation: `/login` handles both roles, dashboards live at `/dashboard` and `/admin`, and user identity is shown in the navbar badge and dashboards.
 
 ### 4.2 Navigation Structure
 
 1. **Top Navigation Bar (`Navbar`)**:
-   - **Brand Logo & Title:** `Learnora` (with tagline tooltip/subtext *Discover Skills. Enroll. Grow.*) linking to `/`.
-   - **Guest Links:** `Courses`, `Login`, `Register`, `Admin Login`.
-   - **Authenticated Student Links:** `Courses`, `Dashboard`, `My Enrollments`, `Profile`, `Logout` (plus user badge showing full name & `STUDENT`).
-   - **Authenticated Admin Links:** `Admin Dashboard`, `Manage Courses`, `Add Course`, `Public Catalog`, `Profile`, `Logout` (plus badge showing `ADMIN`).
-   - **Mobile Navigation:** Collapsible hamburger drawer for `< 768px` screens.
-
-2. **Role-Based Layouts**:
-   - **`PublicLayout`**: Standard top navbar + main content container + minimal footer.
-   - **`StudentLayout`**: Top navbar with student quick-links (`Dashboard`, `Browse Courses`, `My Enrollments`) + content container.
-   - **`AdminLayout`**: Top navbar + clean admin workspace sidebar/sub-header (`Overview`, `All Courses`, `Add New Course`) for streamlined catalog management.
+   - **Brand Logo & Title:** `BrandMark` (`Learnora`) linking to `/`.
+   - **Guest Links:** `Catalog` (`/`), `Login` (`/login`), `Register` (`/register`), plus `Get started` CTA (`/register`).
+   - **Authenticated Student Links:** `Catalog`, `Dashboard` (`/dashboard`), `My Enrollments` (`/my-enrollments`), user badge (`fullName` + `STUDENT`), and `Logout`.
+   - **Authenticated Admin Links:** `Catalog`, `Admin` (`/admin`), `Manage Courses` (`/admin/courses`), user badge (`fullName` + `ADMIN`), and `Logout`.
+   - **Accessibility & Mobile:** Skip-to-main-content link in `App.jsx`, `MotionControl` menu in navbar and footer, and collapsible mobile navigation drawer for `< 768px` screens.
 
 ### 4.3 Reusable Frontend Components & Responsibilities
 
 | Component | Key Props | Responsibilities |
 | :--- | :--- | :--- |
-| `ProtectedRoute` | `allowedRoles`, `redirectTo` | Checks AuthContext (`token`, `user.role`), shows loading spinner while hydrating, redirects unauthorized users |
-| `Navbar` | `user`, `onLogout` | Renders role-aware navigation links and responsive mobile toggle |
-| `CourseCard` | `course`, `isEnrolled`, `onSelect` | Displays course title, category pill, trainer, duration, formatted fee, and "View Details" CTA |
-| `SearchFilterBar` | `searchQuery`, `selectedCategory`, `categories`, `onSearchChange`, `onCategoryChange`, `onReset` | Controlled search input (name) and category dropdown/chips |
-| `CourseForm` | `initialValues`, `onSubmit`, `isSubmitting`, `mode` (`create`/`edit`) | Reusable validated form for Add Course and Edit Course pages |
-| `EnrollmentCard` | `enrollment`, `course` | Displays enrolled course summary, enrollment date, status badge, and link to course details |
-| `ConfirmModal` | `isOpen`, `title`, `message`, `onConfirm`, `onCancel`, `isLoading` | Confirmation dialog for Enrollment confirmation and Admin Delete Course action |
-| `AlertBanner` | `type` (`success`/`error`/`info`), `message`, `onDismiss` | Consistent inline feedback banner for API success and error responses |
-| `LoadingSpinner` | `label` | Accessible loading indicator during async Axios requests |
-| `EmptyState` | `title`, `description`, `actionLabel`, `onAction` | Friendly placeholder when searches return 0 courses or student has 0 enrollments |
+| `ProtectedRoute` | `allowedRoles`, `children` | Checks `AuthContext` (`isLoading`, `isAuthenticated`, `role`), renders skeleton while hydrating, redirects unauthorized users |
+| `Navbar` | — (uses `useAuth`, `useLocation`) | Renders role-aware navigation links, user badge, motion controls, and mobile drawer |
+| `Footer` | — | Renders brand summary, platform links, and accessibility motion controls |
+| `CourseCard` | `course`, `index` | Displays course category emblem, title, truncated description, trainer, duration, formatted fee, and link to `/courses/:id` |
+| `SearchFilterBar` | `searchQuery`, `onSearchChange`, `selectedCategory`, `onCategoryChange`, `categories`, `onReset`, `isSearching` | Controlled search input (title) and category filter pills |
+| `CourseForm` | `initialValues`, `onSubmit`, `isSubmitting`, `apiError`, `serverFieldErrors`, `mode` | Reusable validated form for Add Course and Edit Course pages |
+| `Modal` | `isOpen`, `onClose`, `title`, `description`, `children` | Accessible confirmation dialog for Enrollment confirmation and Admin Delete Course action |
+| `AlertBanner` | `type` (`success`/`error`/`warning`/`info`), `message`, `onDismiss`, `className` | Consistent inline feedback banner for API success, warnings, and errors |
+| `CatalogStates` (`CourseGridSkeleton`, `CatalogEmptyState`, `CatalogErrorState`) | `count` / `hasFilters`, `onReset` / `error`, `onRetry` | Loading skeletons, empty search/catalog states, and retryable API error cards |
+| `SpringButton` | `variant`, `disabled`, `onClick`, `type`, `className`, `children` | Motion-aware primary/outline button respecting global motion preferences |
+| `MotionControl` | `tone`, `align`, `variant` | Global selector for `System`, `Full Motion`, `Reduced Motion`, `Motion Off`, and decorative motion toggle |
 
 ### 4.4 Forms & Validation Rules
 
 | Form | Fields | Client-Side Validation Rules |
 | :--- | :--- | :--- |
-| **Registration Form** | `fullName`, `email`, `password`, `confirmPassword` | `fullName`: required, 2–100 chars; `email`: required, valid email regex; `password`: required, min 8 chars; `confirmPassword`: must match `password` |
-| **Login / Admin Login Form** | `email`, `password` | `email`: required, valid email format; `password`: required, non-empty |
-| **Course Form (Add / Edit)** | `title`, `category`, `description`, `duration`, `trainer`, `fee` | `title`: required, 3–150 chars; `category`: required, 2–80 chars; `description`: required, 10–2000 chars; `duration`: required, 2–50 chars; `trainer`: required, 2–100 chars; `fee`: required, numeric `>= 0` |
+| **Registration Form (`RegisterPage`)** | `fullName`, `email`, `password`, `confirmPassword` | `fullName`: required, 2–100 chars; `email`: required, valid email regex; `password`: required, 8–100 chars; `confirmPassword`: must match `password` |
+| **Login Form (`LoginPage`)** | `email`, `password` | `email`: required, valid email format; `password`: required, non-empty |
+| **Course Form (`CourseForm`)** | `title`, `category`, `description`, `duration`, `trainer`, `fee` | `title`: required, 3–150 chars; `category`: required, 2–80 chars; `description`: required, 10–2000 chars; `duration`: required, 2–50 chars; `trainer`: required, 2–100 chars; `fee`: required, numeric `>= 0` |
 
 ### 4.5 UX States & Visual Design System (Written Specification)
 
@@ -151,10 +149,10 @@ Requirements are tagged by origin:
 ## 5. Complete User & System Flows
 
 ### 5.1 Student End-to-End Flow
-`Register (/register) -> Login (/login) -> Browse Courses (/courses) -> Search/Filter by Name & Category -> View Course Details (/courses/:id) -> Confirm & Enroll -> View My Enrollments (/my-enrollments)`
+`Register (/register) -> Login (/login) -> Browse Courses (/ or /courses) -> Search/Filter by Name & Category -> View Course Details (/courses/:id) -> Confirm & Enroll -> View My Enrollments (/my-enrollments)`
 
 ### 5.2 Admin End-to-End Flow
-`Admin Login (/admin/login) -> Admin Dashboard (/admin/dashboard) -> View All Courses (/admin/courses) -> Add Course (/admin/courses/new) -> Update Course (/admin/courses/:id/edit) -> Delete Course (Confirm Modal)`
+`Login (/login) -> Admin Dashboard (/admin) -> Manage Courses (/admin/courses) -> Add Course (/admin/courses/new) -> Update Course (/admin/courses/:id/edit) -> Delete Course (Confirm Modal)`
 
 ### 5.3 Authentication Flow (Sequence)
 
@@ -176,9 +174,11 @@ sequenceDiagram
         React-->>User: Display error banner
     else Valid credentials
         Auth->>Auth: Generate HS256 JWT (userId, email, fullName, role, exp)
-        Auth-->>React: 200 OK {token, user}
-        React->>React: Store JWT & user state in AuthContext/localStorage
-        React-->>User: Redirect to Student or Admin Dashboard
+        Auth-->>React: 200 OK {token, tokenType, expiresInMs, user}
+        React->>Auth: GET /api/auth/me (Bearer JWT)
+        Auth-->>React: 200 OK {id, fullName, email, role, createdAt}
+        React->>React: Store JWT in sessionStorage & user state in AuthContext
+        React-->>User: Redirect to /dashboard (STUDENT) or /admin (ADMIN)
     end
 ```
 
