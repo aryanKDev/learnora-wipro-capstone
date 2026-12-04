@@ -1,6 +1,6 @@
 # 08 — Test Plan
 
-> **Execution Status:** `COMPLETED` — Automated suites: **Backend `65/65` (`Auth 22/22`, `Course 26/26`, `Enrollment 17/17`)** and **Frontend Unit `3/3`** passed. Live browser regression (separate from automated tests): **`6/6` passed** (Student auth, catalog/search, enrollment & My Enrollments, Admin CRUD `201`/`200`/`404`, route guards, and desktop/`390x844` mobile layout with `0` console errors). Remaining live-only check: `ADMIN` `POST /api/enrollments` (`403`) was verified via `EnrollmentIntegrationTest` rather than manually in the browser.
+> **Execution Status:** `COMPLETED` — Automated suites: **Backend `65/65` (`Auth 22/22`, `Course 26/26`, `Enrollment 17/17`)** and **Frontend Unit `3/3`** passed. Live browser regression (separate from automated tests): **`6/6` passed** (Student auth, catalog/search, enrollment & My Enrollments, Admin CRUD `201`/`200`/`404`, route guards, and desktop/`390x844` mobile layout with `0` console errors). The `ADMIN` `POST /api/enrollments` (`403`) rule is covered by `EnrollmentIntegrationTest`; it was not separately executed manually in the browser. **The public cloud deployment is live, but the public Vercel-to-Render end-to-end smoke test has not yet been recorded.**
 > **Cross-References:** [02_REQUIREMENTS.md](02_REQUIREMENTS.md), [06_API_SPECIFICATION.md](06_API_SPECIFICATION.md)
 
 ---
@@ -78,3 +78,21 @@ Learnora's verification plan aligns with Wipro capstone testing requirements (10
 | **TC-FE-06** | Enrollment success & duplicate failure UI | Logged-in `STUDENT` on `/courses/:id` | Click "Enroll Now", confirm modal; then inspect `/courses/:id` and `/my-enrollments` | First attempt persists enrollment and links to `/my-enrollments`; prior enrollment switches CTA to `"View My Enrollments"` preventing duplicates | Verified live in browser against `:8082`: modal `POST /api/enrollments` -> `201`, enrolled banner + `"View My Enrollments"` CTA rendered, persisted in `/my-enrollments` & after reload | `PASSED (Live)` |
 | **TC-FE-07** | Admin route protection | Logged in as `STUDENT` (or unauthenticated) | Navigate directly to `/admin`, `/admin/courses`, or `/admin/courses/new` | `ProtectedRoute` blocks access and redirects to `/dashboard` or `/login` | Verified live in browser: unauthenticated `/admin` -> `/login`; `STUDENT` `/admin` -> `/dashboard` (`0` Admin links in Student navbar) | `PASSED (Live)` |
 | **TC-FE-08** | Student route protection | Unauthenticated user or logged in as `ADMIN` | Navigate directly to `/dashboard` or `/my-enrollments` | `ProtectedRoute` blocks access and redirects appropriately (`/login` or `/admin`) | Unauthenticated `/dashboard` -> `/login` verified live; `ADMIN`-to-`/admin` guard implemented in `ProtectedRoute` and verified across Admin session flows | `PASSED (Live)` |
+
+
+## 6. Public Cloud Deployment Smoke Checklist
+
+**Deployment state (4 December 2026):** The production Vercel frontend and all three Render services have been deployed. The following checks remain pending until executed against the public deployment. The local 6/6 browser regression above must not be reported as a cloud E2E pass.
+
+| Check | Target | Expected / evidence | Status |
+|---|---|---|---|
+| Frontend loads | [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app) | Home/catalog renders without a Vercel asset error | `DEPLOYED — VERIFY` |
+| Auth health | [https://learnora-wipro-capstone-1.onrender.com/api/auth/health](https://learnora-wipro-capstone-1.onrender.com/api/auth/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
+| Course health | [https://learnora-wipro-capstone.onrender.com/api/courses/health](https://learnora-wipro-capstone.onrender.com/api/courses/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
+| Enrollment health | [https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) | HTTP 200 / healthy response | `DEPLOYED — VERIFY` |
+| Browser CORS + API calls | Vercel origin to all three Render APIs | No CORS errors; Network responses from Auth/Course/Enrollment | `PENDING` |
+| Student flow | Live frontend | Register, login, browse/search, enroll, duplicate attempt, My Enrollments, logout | `PENDING` |
+| Admin flow | Live frontend | Admin login, create/update/delete course, verify role protections | `PENDING` |
+| Mobile + direct route refresh | Live frontend at mobile viewport | No horizontal overflow; protected routes refresh/redirect correctly | `PENDING` |
+
+No real password, JWT, or database credential belongs in screenshots, browser logs, or submission reports.

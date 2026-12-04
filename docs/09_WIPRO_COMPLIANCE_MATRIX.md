@@ -1,7 +1,7 @@
 # 09 — Wipro Capstone Compliance Matrix
 
 > **Purpose:** Trace every requirement from the original Wipro *SkillConnect* case study guideline to Learnora's design and verified implementation, preserving official evaluation weights and distinguishing **MANDATORY**, **OPTIONAL**, and **LEARNORA DESIGN DECISION** items.
-> **Status:** Implemented & Verified — Backend `65/65`, Frontend Unit `3/3`, Live Browser Regression `6/6` (Student & Admin CRUD flows verified; free cloud deployment config committed in `DEPLOYMENT_FREE.md`, cloud deployment pending).
+> **Status:** Implemented & Verified — Backend `65/65`, Frontend Unit `3/3`, Live Browser Regression `6/6` (Student & Admin CRUD flows verified; production deployment complete (Vercel + 3 Render services + TiDB Cloud Starter); public-cloud browser E2E verification pending).
 
 ---
 
@@ -11,8 +11,8 @@
 | :--- | :---: | :--- |
 | **Frontend** | **25%** | React JS + Vite SPA, React Router, Tailwind CSS, controlled forms & validation, role-based layouts, loading/empty/error/success states |
 | **Backend Microservices** | **30%** | 3 Spring Boot services (Course & Enrollment mandatory + User/Auth dedicated), Spring Data JPA, Spring Security, BCrypt, validation |
-| **Integration** | **20%** | Axios JWT integration across all services, CORS config, synchronous `RestClient` communication from Enrollment Service to Course Service |
-| **Testing** | **10%** | Planned JUnit 5, Mockito, and MockMvc suites (>= 3 backend API tests + full auth/course/enrollment/validation test plan) |
+| **Integration** | **20%** | Axios JWT integration, deployed Vercel-origin CORS configuration, synchronous `RestClient` communication from Enrollment Service to Course Service; public-cloud E2E evidence pending |
+| **Testing** | **10%** | JUnit 5, Mockito, MockMvc and frontend unit suites completed; public-cloud smoke tests tracked separately |
 | **Code Quality & Documentation** | **15%** | 10-document architecture blueprint (`docs/`), `README.md`, SQL schema plan, consistent API error format, clean layered design |
 | **Total** | **100%** | |
 
@@ -35,11 +35,11 @@
 | **Page 2** | **Microservice Communication** (Enrollment Service verifies course existence via REST call to Course Service) | `MANDATORY` | Synchronous REST `GET /api/courses/{id}` using Spring **`RestClient`** (`CourseServiceClient`) | [04_SYSTEM_ARCHITECTURE.md](04_SYSTEM_ARCHITECTURE.md) | `enrollment-service` -> `course-service` | Critical | `IMPLEMENTED & VERIFIED` |
 | **Page 2** | **Testing Requirements** (Min 3 backend API tests, form validation, login success/fail, course create/retrieve, enrollment; JUnit/Mockito) | `MANDATORY` | Expanded test plan with backend + frontend test cases using JUnit 5, Mockito, MockMvc, Node test runner, and live browser QA | [08_TEST_PLAN.md](08_TEST_PLAN.md) | Test suites across all modules | High | `COMPLETED (Backend 65/65, FE Unit 3/3, Browser 6/6)` |
 | **Page 3** | **Suggested User Flow** (Student browse/search/enroll/view + Admin manage courses) | `MANDATORY` | Documented step-by-step with Mermaid sequence diagrams | [02_REQUIREMENTS.md](02_REQUIREMENTS.md) | Frontend + Backend E2E | High | `IMPLEMENTED & VERIFIED` |
-| **Page 3** | **Deliverables** (Frontend code, backend code, DB script, README, API docs, screenshots, test results, Git repo, demo) | `MANDATORY` | All 9 deliverables tracked in roadmap Phases 2–10 | [07_DEVELOPMENT_ROADMAP.md](07_DEVELOPMENT_ROADMAP.md) | `learnora-wipro-capstone` repo | Critical | `COMPLETED (Local & Docs; Cloud Deploy Pending)` |
+| **Page 3** | **Deliverables** (Frontend code, backend code, DB script, README, API docs, screenshots, test results, Git repo, demo) | `MANDATORY` | All 9 deliverables tracked in roadmap Phases 2–10 | [07_DEVELOPMENT_ROADMAP.md](07_DEVELOPMENT_ROADMAP.md) | `learnora-wipro-capstone` repo | Critical | `COMPLETED (repo, docs, screenshots and cloud deployment; public-cloud E2E pending)` |
 | **Page 3** | **Team Size** (Project scoped for capstone execution) | `MANDATORY` | No team members or institution details invented; structured for clean solo/team modular ownership | [10_DECISIONS_AND_ASSUMPTIONS.md](10_DECISIONS_AND_ASSUMPTIONS.md) | Project Governance | Medium | `DOCUMENTED` |
 | **Page 3** | **Evaluation Criteria** (25% / 30% / 20% / 10% / 15%) | `MANDATORY` | Preserved verbatim and used to prioritize MVP tasks | [01_PROJECT_OVERVIEW.md](01_PROJECT_OVERVIEW.md) | Quality Gates | High | `DOCUMENTED` |
 | **Page 3** | **Scope Control** (No Kafka, Kubernetes, Docker, Outbox, Distributed Tracing, Service Discovery, Payments, Email/SMS) | `MANDATORY` | Explicitly excluded from local capstone core; free-tier Dockerfiles added later for Render hosting only (`DEPLOYMENT_FREE.md`) | [03_TECH_STACK.md](03_TECH_STACK.md) | Architecture Guardrails | High | `DOCUMENTED` |
-| **Page 4** | **Expected Outcome** (Working integrated full-stack microservices application meeting case study goals) | `MANDATORY` | End-to-end MVP completed and verified locally; free cloud deployment config prepared | [07_DEVELOPMENT_ROADMAP.md](07_DEVELOPMENT_ROADMAP.md) | Complete Learnora System | Critical | `IMPLEMENTED & VERIFIED` |
+| **Page 4** | **Expected Outcome** (Working integrated full-stack microservices application meeting case study goals) | `MANDATORY` | MVP implemented and locally verified; Vercel frontend, three Render services, and TiDB Cloud Starter deployed; public-cloud E2E checks remain | [07_DEVELOPMENT_ROADMAP.md](07_DEVELOPMENT_ROADMAP.md) | Complete Learnora System | Critical | `IMPLEMENTED & VERIFIED` |
 
 ---
 

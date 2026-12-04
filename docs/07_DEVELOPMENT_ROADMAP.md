@@ -1,6 +1,6 @@
 # 07 — Development Roadmap
 
-> **Status:** Capstone Implementation & Regression Complete (Backend `65/65`, Frontend Unit `3/3`, Live Browser Regression `6/6` including Student & Admin CRUD flows; free cloud deployment config added in `DEPLOYMENT_FREE.md`, cloud deployment pending)
+> **Status (4 Dec 2026):** Implementation and local regression complete (Backend `65/65`, Frontend Unit `3/3`, local Browser Regression `6/6`). Cloud deployment is complete on Vercel, Render, and TiDB Cloud Starter; full public-cloud browser E2E verification remains pending. Live URLs: [Frontend](https://learnora-wipro-capstone.vercel.app) · [Auth](https://learnora-wipro-capstone-1.onrender.com) · [Course](https://learnora-wipro-capstone.onrender.com) · [Enrollment](https://learnora-wipro-capstone-2.onrender.com).
 > **Key Deadlines:**
 > - **Progress GitHub Repository Checkpoint:** 3 December 2026, before 9:00 AM IST  
 > - **Final Project Submission:** 4 December 2026
@@ -103,7 +103,7 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P7-T1** | CORS & End-to-End Student Flow | Enable CORS for `http://localhost:5173` on all 3 services and verify Register -> Login -> Browse -> Search -> Enroll -> My Enrollments. | Critical | P3-T3, P4-T3, P5-T3, P6-T4 | Verified live Student E2E flow | Full Register -> Login -> Enroll -> My Enrollments -> Reload -> Logout flow verified live against `:8080`, `:8081`, `:8082` | `COMPLETED` |
+| **P7-T1** | CORS & End-to-End Student Flow | Enable local CORS for `http://localhost:5173` and configure the deployed origin `https://learnora-wipro-capstone.vercel.app` on all three Render services; verify local and public student flows. | Critical | P3-T3, P4-T3, P5-T3, P6-T4 | Verified live Student E2E flow | Full Register -> Login -> Enroll -> My Enrollments -> Reload -> Logout flow verified live against `:8080`, `:8081`, `:8082` | `COMPLETED` |
 | **P7-T2** | End-to-End Admin Flow & Error UX | Verify Admin Login -> Add -> Edit -> Delete Course and verify `401`/`403`/`409`/`503` UI error banners. | Critical | P4-T4, P6-T5 | Verified live Admin E2E flow | Live Admin UI create (`201`), update (`200`), delete (`200`), and post-delete `404` verified against `:8081`; `401`/`403`/`409` verified | `COMPLETED` |
 
 ---
@@ -131,4 +131,12 @@ Given the tight execution window between **2 December 2026** and **4 December 20
 
 | Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
 | :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
-| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All builds/tests (`65/65` backend, `3/3` frontend unit, `6/6` browser regression) verified; free cloud deployment config committed (live cloud deployment pending) | `COMPLETED` |
+| **P10-T1** | Clean Build & Deliverables Audit | Verify clean `mvn test` on all 3 services, `npm run build` on frontend, SQL scripts, and GitHub push. | Critical | P9-T1 | Submission-ready `learnora-wipro-capstone` repo | All builds/tests (`65/65` backend, `3/3` frontend unit, `6/6` browser regression) verified; production frontend and three Render services deployed; public-cloud E2E checks pending (see `08_TEST_PLAN.md`) | `COMPLETED` |
+
+
+### PHASE 11: Public Cloud Smoke Test & Submission Handoff
+
+| Task ID | Feature Name | Description | Priority | Dependencies | Expected Output | Acceptance Criteria | Status |
+| :--- | :--- | :--- | :---: | :--- | :--- | :--- | :--- |
+| **P11-T1** | Public Health & Cross-Origin Checks | Open the deployed frontend and each service health route; inspect browser Network/Console for CORS, timeout, and API errors. | Critical | P10-T1 + cloud deployment | Public deployment smoke-test record | Record actual response status for all health endpoints and confirm frontend API calls from the Vercel origin. | `PENDING` |
+| **P11-T2** | Public Student & Admin E2E | Verify registration/login, browse/search, enrollment, duplicate prevention, My Enrollments, Admin login, course CRUD, role guards, logout, and mobile layout on the deployed site. | Critical | P11-T1 | Cloud E2E results | Capture pass/fail evidence; do not reuse local browser regression results as cloud results. | `PENDING` |
