@@ -238,16 +238,41 @@ Copy [.env.example](.env.example) (backend reference) and `frontend/learnora-fro
 
 ---
 
-## 11. Deployment
+## 11. Deployment & Live URLs
 
-Deployment configuration for zero-cost cloud hosting is committed on `main` (`9910a49`), while live cloud provisioning and deployment remain pending:
-- **Frontend:** Vercel Hobby (`frontend/learnora-frontend/vercel.json` handles React Router fallback rewrites).
-- **Backend:** Render Free (`backend/auth-service/Dockerfile`, `backend/course-service/Dockerfile`, and `backend/enrollment-service/Dockerfile` use multi-stage Eclipse Temurin 23 builds, non-root `1001:1001`, dynamic `PORT` → `SERVER_PORT`, and 512 MB RAM JVM/Tomcat/Hikari defaults).
-- **Database:** TiDB Cloud Starter (`$0` monthly spending limit, TLS over port `4000`, three scoped schemas).
+**Deployment status — 4 December 2026:** The production frontend and all three backend services have been deployed. The CORS allowlist on each Render service has been updated to the Vercel production origin.
 
-See [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) for the step-by-step provisioning order, TiDB user setup (replacing scripts `03`–`05` for cloud use), environment variable tables, and cold-start timeout values.
+| Component | Platform | Production URL | Health endpoint |
+|---|---|---|---|
+| **Frontend** | Vercel Hobby | [https://learnora-wipro-capstone.vercel.app](https://learnora-wipro-capstone.vercel.app) | `/` |
+| **Auth Service** | Render Free | [https://learnora-wipro-capstone-1.onrender.com](https://learnora-wipro-capstone-1.onrender.com) | [`/api/auth/health`](https://learnora-wipro-capstone-1.onrender.com/api/auth/health) |
+| **Course Service** | Render Free | [https://learnora-wipro-capstone.onrender.com](https://learnora-wipro-capstone.onrender.com) | [`/api/courses/health`](https://learnora-wipro-capstone.onrender.com/api/courses/health) |
+| **Enrollment Service** | Render Free | [https://learnora-wipro-capstone-2.onrender.com](https://learnora-wipro-capstone-2.onrender.com) | [`/api/enrollments/health`](https://learnora-wipro-capstone-2.onrender.com/api/enrollments/health) |
 
----
+### Production frontend configuration
+
+Vercel Production and Preview use these public build-time variables:
+
+| Variable | Production value |
+|---|---|
+| `VITE_AUTH_API_BASE_URL` | `https://learnora-wipro-capstone-1.onrender.com` |
+| `VITE_COURSE_API_BASE_URL` | `https://learnora-wipro-capstone.onrender.com` |
+| `VITE_ENROLLMENT_API_BASE_URL` | `https://learnora-wipro-capstone-2.onrender.com` |
+
+All Render services use `CORS_ALLOWED_ORIGINS=https://learnora-wipro-capstone.vercel.app` (no trailing slash). Enrollment Service calls Course Service at `https://learnora-wipro-capstone.onrender.com` using `COURSE_SERVICE_BASE_URL`.
+
+### Cloud database
+
+TiDB Cloud Starter hosts the separate `learnora_auth_db`, `learnora_course_db`, and `learnora_enrollment_db` schemas. The Course Service cloud database contains the four verified catalog records copied from the local catalog. Auth Service startup logs confirmed creation of the configured initial ADMIN account. No database password, JWT secret, TiDB root credential, or administrator password is stored in this repository.
+
+### Deployment and verification notes
+
+- **Frontend:** Vercel Hobby; root directory `frontend/learnora-frontend`; Vite build `npm run build`; output `dist`.
+- **Backend:** Three independent Docker web services on Render Free. Each connects to its own TiDB schema over TLS.
+- **Free-tier behavior:** Render Free services can spin down after inactivity and may take around 45–60 seconds to cold-start. The 750 monthly instance-hours are shared across the workspace and all three services; do not use uptime pingers.
+- **Verification boundary:** Backend automated tests (65/65), frontend unit tests (3/3), local browser regression (6/6), and the local production build passed. These do not substitute for browser-based end-to-end testing against the public Vercel/Render deployment. That public-cloud smoke test remains pending.
+
+See [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) for deployment configuration and [docs/11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md) for service URLs, environment names, resource overrides, free-tier notes, and cloud verification status.
 
 ## 12. Known Limitations
 
@@ -261,6 +286,6 @@ See [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) for the step-by-step provisioning o
 
 ## Additional Documentation
 
-Detailed design and reference documents are in [docs/](docs/):
+Detailed design and reference documents are in [docs/](docs/), including the [Cloud Deployment Record](docs/11_CLOUD_DEPLOYMENT_RECORD.md):
 - [01_PROJECT_OVERVIEW.md](docs/01_PROJECT_OVERVIEW.md) · [02_REQUIREMENTS.md](docs/02_REQUIREMENTS.md) · [03_TECH_STACK.md](docs/03_TECH_STACK.md) · [04_SYSTEM_ARCHITECTURE.md](docs/04_SYSTEM_ARCHITECTURE.md) · [05_DATABASE_DESIGN.md](docs/05_DATABASE_DESIGN.md)
 - [06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md) · [07_DEVELOPMENT_ROADMAP.md](docs/07_DEVELOPMENT_ROADMAP.md) · [08_TEST_PLAN.md](docs/08_TEST_PLAN.md) · [09_WIPRO_COMPLIANCE_MATRIX.md](docs/09_WIPRO_COMPLIANCE_MATRIX.md) · [10_DECISIONS_AND_ASSUMPTIONS.md](docs/10_DECISIONS_AND_ASSUMPTIONS.md)
