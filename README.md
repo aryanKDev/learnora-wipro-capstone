@@ -32,7 +32,7 @@ Learnora is a full-stack course discovery and enrollment web application built w
 | :--- | :--- |
 | **Frontend** | React 19, Vite 6, JavaScript (ES6+), React Router 7, Axios, Tailwind CSS 4, Motion (`motion/react`), Lenis, Lucide React |
 | **Backend** | Java 23, Spring Boot 3.5.16, Spring Web, Spring Data JPA, Spring Security, Bean Validation, JJWT 0.12.6, Spring `RestClient`, Maven Wrapper 3.10.2 |
-| **Database** | MySQL 8.4 (local) / TiDB Cloud Starter (MySQL-compatible free cloud target) |
+| **Database** | MySQL 8.4 (local) / TiDB Cloud Starter (MySQL-compatible cloud database) |
 | **Testing** | JUnit 5, Mockito, Spring Boot Test, MockMvc, H2 (in-memory MySQL mode), `MockRestServiceServer`, Node.js built-in test runner |
 | **Deployment** | Vercel Hobby (SPA), Render Free (Docker containers), TiDB Cloud Starter |
 
@@ -88,7 +88,7 @@ learnora-wipro-capstone/
 │   ├── 04_create_auth_app_user.sql   # Local MySQL user for Auth Service
 │   └── 05_create_enrollment_app_user.sql # Local MySQL user for Enrollment Service
 ├── scripts/dev/                      # Interactive PowerShell launchers
-├── docs/                             # Architecture, DB, API, and test docs (01–10)
+├── docs/                             # Architecture, DB, API, test, and deployment docs (01–11)
 ├── screenshots/frontend/             # Desktop and mobile UI captures
 ├── DEPLOYMENT_FREE.md                # Vercel + Render + TiDB free deployment guide
 └── .env.example
@@ -288,4 +288,4 @@ See [DEPLOYMENT_FREE.md](DEPLOYMENT_FREE.md) for deployment configuration and [d
 
 Detailed design and reference documents are in [docs/](docs/), including the [Cloud Deployment Record](docs/11_CLOUD_DEPLOYMENT_RECORD.md):
 - [01_PROJECT_OVERVIEW.md](docs/01_PROJECT_OVERVIEW.md) · [02_REQUIREMENTS.md](docs/02_REQUIREMENTS.md) · [03_TECH_STACK.md](docs/03_TECH_STACK.md) · [04_SYSTEM_ARCHITECTURE.md](docs/04_SYSTEM_ARCHITECTURE.md) · [05_DATABASE_DESIGN.md](docs/05_DATABASE_DESIGN.md)
-- [06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md) · [07_DEVELOPMENT_ROADMAP.md](docs/07_DEVELOPMENT_ROADMAP.md) · [08_TEST_PLAN.md](docs/08_TEST_PLAN.md) · [09_WIPRO_COMPLIANCE_MATRIX.md](docs/09_WIPRO_COMPLIANCE_MATRIX.md) · [10_DECISIONS_AND_ASSUMPTIONS.md](docs/10_DECISIONS_AND_ASSUMPTIONS.md)
+- [06_API_SPECIFICATION.md](docs/06_API_SPECIFICATION.md) · [07_DEVELOPMENT_ROADMAP.md](docs/07_DEVELOPMENT_ROADMAP.md) · [08_TEST_PLAN.md](docs/08_TEST_PLAN.md) · [09_WIPRO_COMPLIANCE_MATRIX.md](docs/09_WIPRO_COMPLIANCE_MATRIX.md) · [10_DECISIONS_AND_ASSUMPTIONS.md](docs/10_DECISIONS_AND_ASSUMPTIONS.md) · [11_CLOUD_DEPLOYMENT_RECORD.md](docs/11_CLOUD_DEPLOYMENT_RECORD.md)

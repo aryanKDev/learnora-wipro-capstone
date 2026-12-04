@@ -171,4 +171,4 @@ The three backend services are independent Render Free Docker web services. The 
 - **Documented Limitations:**
   1. Because HS256 is a symmetric key algorithm, every service holding `JWT_SECRET` has the cryptographic capability to both verify and sign tokens. In a larger production system, Auth Service would sign tokens with a private key (`RS256`) and downstream services would verify using a public key / JWKS endpoint.
   2. Token revocation (e.g., server-side blacklist on logout) is omitted to preserve stateless simplicity; client logout clears the token from browser storage, and tokens expire naturally at `exp`.
-  3. Local HTTP (`localhost`) is used in development; production deployment would require HTTPS/TLS termination to protect bearer tokens in transit.
+  3. Local development uses HTTP on `localhost`; the deployed Vercel and Render endpoints use HTTPS so bearer tokens are protected in transit. TLS terminates at the hosting platform.

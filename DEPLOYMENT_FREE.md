@@ -113,7 +113,7 @@ Create **three separate Web Services** in Render from the same GitHub repository
 | `COURSE_DB_PASSWORD` | **Secret** (Owner enters) | Password for `learnora_course_app` |
 | `JWT_SECRET` | **Secret** (Owner enters) | Shared HS256 secret (≥ 32 UTF-8 bytes) |
 | `JPA_DDL_AUTO` | Non-secret | `none` |
-| `CORS_ALLOWED_ORIGINS` | Non-secret | Exact Vercel origin (update after Vercel deploy, e.g. `https://<app>.vercel.app`) |
+| `CORS_ALLOWED_ORIGINS` | Non-secret | `https://learnora-wipro-capstone.vercel.app` (configured; no trailing slash) |
 
 ### Service 2: Auth Service (deployed)
 - **Live URL:** https://learnora-wipro-capstone-1.onrender.com
@@ -151,7 +151,7 @@ Create **three separate Web Services** in Render from the same GitHub repository
 | `COURSE_SERVICE_CONNECT_TIMEOUT_MS` | Non-secret | `15000` (recommended for Render Free cold starts) |
 | `COURSE_SERVICE_READ_TIMEOUT_MS` | Non-secret | `60000` (recommended for Render Free cold starts) |
 | `JPA_DDL_AUTO` | Non-secret | `none` |
-| `CORS_ALLOWED_ORIGINS` | Non-secret | Exact Vercel origin (update after Vercel deploy) |
+| `CORS_ALLOWED_ORIGINS` | Non-secret | `https://learnora-wipro-capstone.vercel.app` (configured; no trailing slash) |
 
 ---
 
